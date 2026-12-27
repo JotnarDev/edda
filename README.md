@@ -52,7 +52,7 @@ Tags, covers, lyrics, renames: the history keeps what was there before.
 <img src="docs/screenshots/en-history.webp" alt="Undo anything, even weeks later" width="800">
 
 Also: batch edits with a diff, genres cleanup, discographies with what you are missing, duplicates, ReplayGain,
-Navidrome playlists, MP3 · FLAC · M4A · Ogg · Opus, desktop and phone, English and Spanish.
+Navidrome playlists, MP3 · FLAC · M4A · Ogg · Opus, made for the desktop, English and Spanish.
 
 <sub>Album covers in the pictures belong to their owners and are shown only to illustrate how Edda works.</sub>
 

@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/screenshots/**", "branding/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/screenshots/**", "branding/**", "web/src/lib/icons.js", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
