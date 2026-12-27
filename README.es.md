@@ -52,7 +52,7 @@ Etiquetas, carátulas, letras, nombres: el historial guarda lo que había antes.
 <img src="docs/screenshots/es-history.webp" alt="Deshaz cualquier cosa, incluso semanas después" width="800">
 
 Además: edición en lote con vista de diferencias, limpieza de géneros, discografías con lo que te falta, duplicados,
-ReplayGain, playlists de Navidrome, MP3 · FLAC · M4A · Ogg · Opus, en PC y teléfono, en inglés y español.
+ReplayGain, playlists de Navidrome, MP3 · FLAC · M4A · Ogg · Opus, pensada para el escritorio, en inglés y español.
 
 <sub>Las carátulas de las imágenes pertenecen a sus dueños y se muestran solo para ilustrar cómo funciona Edda.</sub>
 
