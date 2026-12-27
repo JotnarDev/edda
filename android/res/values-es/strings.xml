@@ -1,0 +1,9 @@
+<resources>
+    <string name="address_title">Dirección de Edda</string>
+    <string name="address_hint">http://192.168.1.10:8000</string>
+    <string name="connect">Conectar</string>
+    <string name="retry">Reintentar</string>
+    <string name="change">Cambiar dirección</string>
+    <string name="unreachable">No se pudo conectar con Edda</string>
+    <string name="downloading">Descargando…</string>
+</resources>

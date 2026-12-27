@@ -1,0 +1,11 @@
+.git
+tests
+scripts
+.github
+**/__pycache__
+.env
+*.md
+static
+web/node_modules
+branding
+android

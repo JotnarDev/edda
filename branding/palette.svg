@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="Roboto, Arial, sans-serif">
+  <title>Edda palette</title>
+  <rect width="960" height="300" fill="#FAF8F5"/>
+  <g font-size="18">
+    <rect x="24" y="24" width="216" height="180" rx="16" fill="#16161D"/>
+    <text x="24" y="236" fill="#16161D" font-weight="700">Ink</text><text x="24" y="262" fill="#55555F">#16161D · 22 22 29</text>
+    <rect x="256" y="24" width="216" height="180" rx="16" fill="#FF5A4F"/>
+    <text x="256" y="236" fill="#16161D" font-weight="700">Coral</text><text x="256" y="262" fill="#55555F">#FF5A4F · 255 90 79</text>
+    <rect x="488" y="24" width="216" height="180" rx="16" fill="#C8322B"/>
+    <text x="488" y="236" fill="#16161D" font-weight="700">Deep coral</text><text x="488" y="262" fill="#55555F">#C8322B · 200 50 43</text>
+    <rect x="720" y="24" width="216" height="180" rx="16" fill="#FAF8F5" stroke="#D9D6D0" stroke-width="2"/>
+    <text x="720" y="236" fill="#16161D" font-weight="700">Paper</text><text x="720" y="262" fill="#55555F">#FAF8F5 · 250 248 245</text>
+  </g>
+</svg>

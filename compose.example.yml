@@ -1,0 +1,18 @@
+# Copy to compose.yml, adjust the two paths and the port, then: docker compose up -d
+# First login: docker compose logs edda | grep "created the login"
+services:
+  edda:
+    image: ghcr.io/jotnardev/edda:latest
+    container_name: edda
+    restart: unless-stopped
+    stop_grace_period: 30s   # lets a write in progress finish
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Etc/UTC
+    ports:
+      - "8000:8000"
+    volumes:
+      - /path/to/your/music:/music   # the same folder Navidrome/Jellyfin/Plex read
+      - ./data:/data                 # history (undo), backups of replaced covers/lyrics, caches

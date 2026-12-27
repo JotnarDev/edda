@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#FFFFFF">
+  <title>Edda</title>
+  <path fill-rule="evenodd" d="M69 108a48 48 0 1 0 0 96a48 48 0 1 0 0 -96ZM69 134a22 22 0 1 1 0 44a22 22 0 1 1 0 -44Z"/>
+  <path fill-rule="evenodd" d="M187 108a48 48 0 1 0 0 96a48 48 0 1 0 0 -96ZM187 134a22 22 0 1 1 0 44a22 22 0 1 1 0 -44Z"/>
+  <path fill-rule="evenodd" d="M91 61a13 13 0 0 1 13 -13H222a13 13 0 0 1 13 13V191a13 13 0 0 1 -26 0V74H117V191a13 13 0 0 1 -26 0Z"/>
+</svg>

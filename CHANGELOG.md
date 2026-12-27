@@ -1,0 +1,43 @@
+# Changelog
+
+## Unreleased (0.1.0)
+
+First version meant for other people, extracted from a home server setup.
+
+- Fix: covers are now read and written in m4a, Ogg Vorbis and Opus files too (saving used to report success
+  without writing anything).
+- A discreet link to support Edda on Ko-fi, next to Settings and in About.
+- Synchronize plain lyrics yourself: play the song in Edda, tap when each line starts, adjust and save as `.lrc`.
+- Fix: a new cover no longer shows as missing right after saving, messages no longer cover the save button, the
+  cover picker does not reopen by itself, and a slow answer no longer shows another album. Previous / next album
+  buttons; the Library keeps its search, filter and position.
+- Digital covers from iTunes and Deezer can be suggested before the Cover Art Archive's scans (off by default:
+  `EDDA_DIGITAL_COVERS=1`).
+- New name and identity: **Edda** (logo, icons, coral-on-ink theme).
+- Login page by default (`EDDA_AUTH=password`), or a trusted reverse-proxy header, or none; read-only API token
+  for players and scripts; read-only mode (`EDDA_READ_ONLY`).
+- Docker image runs as `PUID`/`PGID` (default 1000:1000) instead of root, with a healthcheck; albums with files that
+  user cannot write are flagged, and the log says so at startup.
+- User-Agent `Edda/<version> ( <contact> )` (`EDDA_CONTACT`), and MusicBrainz' `Retry-After` is respected.
+- Fix: one unreadable audio file no longer breaks the album view, saving and the whole library index.
+- Interface in English and Spanish (browser language or the menu in the header).
+- AI from Gemini or any OpenAI-compatible API (OpenAI, OpenRouter, a local Ollama…), or none: AI buttons hide
+  when there is no AI.
+- Lyrics translation into any language (`EDDA_TRANSLATE_TO`, `Song.<lang>.lrc`), off by default.
+- The Skald integration is optional (`EDDA_SKALD`), and so is the external lyrics job cache; texts talk about
+  "your music server" instead of Navidrome only.
+- New interface (Svelte 5 + Vite, Material 3 look shared with Skald): a dashboard with the library's health and
+  what to review next, a review queue with one-click fixes, desktop and phone layouts, light and dark themes,
+  global search (Ctrl K) and a history with filters.
+- Genres section: merge spellings of the same genre, rename, and give each genre an image or colour (also served to
+  Skald). Genre changes are undoable like any other.
+- Navidrome connection from Settings: rescan right after saving, and a Playlists section to manage its playlists and
+  pick the ones Skald shows on its home screen.
+- New arrivals: when each album first showed up, and a background job that tidies tags, matches MusicBrainz only
+  when sure, adds the cover and lyrics, and can organize; every step is an undoable history entry.
+- Batch edit: unify album tags, number tracks, set fields and replace text on many albums, with a diff preview; one
+  undoable history entry per album. The review queue links tag problems to it.
+- Organize: rename and move albums from a template, with a preview, conflicts listed before anything moves, sidecars
+  (lyrics, translations) moving with their songs, the history and genre choices following the new paths, and undo.
+- Licensed under the GNU AGPL-3.0.
+- Tests (pytest, every outside service mocked), CI, and image publishing to GHCR on version tags.

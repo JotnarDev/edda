@@ -1,0 +1,63 @@
+<script>
+  import { api } from './api.js';
+  import { historyIcon, historyText } from './history.js';
+  import { t, tServer } from './i18n.js';
+  import { href } from './router.svelte.js';
+  import { app, fail, undo } from './state.svelte.js';
+  import Button from './ui/Button.svelte';
+  import Empty from './ui/Empty.svelte';
+  import Icon from './ui/Icon.svelte';
+  import { timeAgo } from './util.js';
+
+  /** Saved changes, newest first, each with Undo. album: only that album or artist. */
+  let { album = null, kind = 'all', q = '', onundone = undefined, showAlbum = true } = $props();
+  let items = $state(null);
+  let busy = $state('');
+
+  async function load() {
+    try { items = await api('/api/history' + (album ? '?album=' + encodeURIComponent(album) : '')); } catch (err) { fail(err); items = []; }
+  }
+  $effect(() => { album; app.when; load(); });
+  const shown = $derived((items || []).filter((h) => (kind === 'all' || (kind === 'tags' ? !h.kind || h.kind === 'album' : kind === 'artist' ? ['artist', 'logo', 'artist-info'].includes(h.kind) : h.kind === kind))
+    && (!q || `${h.album} ${h.what}`.toLowerCase().includes(q.toLowerCase()))));
+  const day = (ts) => new Date(ts.replace(' ', 'T')).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const linkFor = (h) => (['artist', 'logo', 'artist-info'].includes(h.kind) ? href('artist', { name: h.album }) : h.album.startsWith('(') || (h.kind === 'duplicate' && !h.undone) ? null : href('album', { path: h.album }));
+
+  async function doUndo(h) {
+    if (!window.confirm(t('Restore the previous state of these files?'))) return;
+    busy = h.id;
+    try { await undo(h.id); await load(); onundone?.(); } catch (err) { fail(err); } finally { busy = ''; }
+  }
+</script>
+
+{#if items === null}
+  <div class="list">{#each [1, 2, 3, 4] as i (i)}<div class="skeleton" style="height:60px"></div>{/each}</div>
+{:else if !shown.length}
+  <Empty icon="history" title={t('No changes saved yet.')} text={t('Every change Edda writes is listed here and can be undone.')} />
+{:else}
+  <div class="hl">
+    {#each shown as h, i (h.id)}
+      {#if i === 0 || day(h.ts) !== day(shown[i - 1].ts)}<div class="day label">{day(h.ts)}</div>{/if}
+      <div class={['he', {undone: h.undone}]}>
+        <span class="hi"><Icon name={historyIcon(h)} size={20} /></span>
+        <div class="t grow">
+          <div class="ellipsis">{historyText(h)}</div>
+          <div class="tiny muted ellipsis">
+            {#if showAlbum}{#if linkFor(h)}<a href={linkFor(h)}>{tServer(h.album)}</a>{:else}{tServer(h.album)}{/if} · {/if}{h.ts.slice(11, 16)} · {timeAgo(h.ts)}{h.undone ? ' · ' + t('undone') : ''}
+          </div>
+        </div>
+        {#if !h.undone && !app.cfg.readOnly}<Button variant="text" size="s" icon="undo" busy={busy === h.id} onclick={() => doUndo(h)}>{t('Undo')}</Button>{/if}
+      </div>
+    {/each}
+  </div>
+{/if}
+
+<style>
+  .hl { display: flex; flex-direction: column; }
+  .day { padding: 16px 8px 6px; }
+  .day:first-child { padding-top: 0; }
+  .he { display: flex; align-items: center; gap: 14px; padding: 10px 8px; border-radius: 18px; min-width: 0; }
+  .he:hover { background: color-mix(in srgb, var(--on) 4%, transparent); }
+  .undone { opacity: .55; }
+  .hi { width: 40px; height: 40px; border-radius: 14px; background: var(--s-high); color: var(--on-var); display: flex; align-items: center; justify-content: center; flex: none; }
+</style>

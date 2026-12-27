@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 256" fill="#ff5a4f"><title>Edda</title>
+  
+  <path fill-rule="evenodd" d="M34 48H110a14 14 0 0 1 0 28H48V112H98a14 14 0 0 1 0 28H48V176H110a14 14 0 0 1 0 28H34a14 14 0 0 1 -14 -14V62a14 14 0 0 1 14 -14Z"/>
+  <path fill-rule="evenodd" d="M196 108a48 48 0 1 0 0 96a48 48 0 1 0 0 -96ZM196 136a20 20 0 1 1 0 40a20 20 0 1 1 0 -40Z"/>
+  <path fill-rule="evenodd" d="M312 108a48 48 0 1 0 0 96a48 48 0 1 0 0 -96ZM312 136a20 20 0 1 1 0 40a20 20 0 1 1 0 -40Z"/>
+  <path fill-rule="evenodd" d="M216 62a14 14 0 0 1 14 -14H346a14 14 0 0 1 14 14V190a14 14 0 0 1 -28 0V76H244V190a14 14 0 0 1 -28 0Z"/>
+  <path fill-rule="evenodd" d="M432 108a48 48 0 1 0 0 96a48 48 0 1 0 0 -96ZM432 136a20 20 0 1 1 0 40a20 20 0 1 1 0 -40Z"/>
+  <path fill-rule="evenodd" d="M452 122a14 14 0 0 1 28 0V190a14 14 0 0 1 -28 0Z"/>
+</svg>

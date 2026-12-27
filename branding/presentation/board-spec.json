@@ -1,0 +1,31 @@
+{
+  "brand": "Edda",
+  "tagline": "Your music library, in order",
+  "brief": "A self-hosted web app to tag, complete and organize a music library (tags, covers, lyrics, artist info, MusicBrainz). It should feel modern, automatic and precise, at home next to Material-style apps.",
+  "adjectives": ["modern", "automatic", "precise", "material"],
+  "criteria": "Recognisable at 16 px, works in one colour and reversed, says 'music' without notes-and-headphones clip art, and grows out of the name.",
+  "industry": "software",
+  "nav": ["Features", "Install", "Docs"],
+  "brand_color": "#FF5A4F",
+  "greyscale": false,
+  "designer": "Edda project",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Quavers",
+      "symbol": "../logo/edda-symbol.svg",
+      "lockup": "../logo/edda-wordmark.svg",
+      "symbol_on_tile": "../logo/edda-symbol.svg",
+      "lockup_on_dark": "../logo/edda-wordmark-mono-ff5a4f.svg",
+      "tile_color": "#16161D",
+      "idea": "The dd of Edda drawn as two beamed quavers: the symbol is the notes, the name carries them as its double d.",
+      "rationale": [
+        "A note with its stem up has the head left of the stem, exactly like a d: two readings, no forcing",
+        "One stroke, one radius, rounded ends: precise and Material, built from code (branding/build.py)",
+        "Symbol alone for icons, wordmark alone for headers: never both side by side"
+      ]
+    }
+  ],
+  "recommendation": "Quavers, in coral on ink: ownable among self-hosted media apps (blue, purple, green, amber) and strong at 16 px.",
+  "next_steps": ["Wire the icons and name into the app (phase 1)", "README header and GitHub social preview", "Trademark search before publishing"]
+}

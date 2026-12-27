@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# the built web interface (npm run build in web/)
+static/
+web/node_modules/
+
+# Notas locales para Claude Code
+/CLAUDE.md
+android/build/

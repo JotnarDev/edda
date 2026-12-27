@@ -1,0 +1,22 @@
+{
+  "name": "edda-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "node scripts/icons.mjs && vite",
+    "build": "node scripts/icons.mjs && vite build",
+    "icons": "node scripts/icons.mjs",
+    "check": "svelte-check --tsconfig ./jsconfig.json --threshold error"
+  },
+  "devDependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
+    "@material-symbols/svg-400": "^0.51.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}
