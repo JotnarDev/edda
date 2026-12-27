@@ -1,0 +1,30 @@
+name: Something does not work
+description: A bug, or an install that fails
+labels:
+- bug
+body:
+- type: textarea
+  attributes:
+    label: What happened
+    description: What you did, what you expected and what you got.
+  validations:
+    required: true
+- type: input
+  attributes:
+    label: Edda version
+    description: Settings → About
+  validations:
+    required: true
+- type: input
+  attributes:
+    label: Where it runs
+    description: Docker on a NAS, a Raspberry Pi, without Docker…
+- type: input
+  attributes:
+    label: File formats involved
+    description: MP3, FLAC, M4A, Ogg, Opus
+- type: textarea
+  attributes:
+    label: Logs
+    description: '`docker compose logs edda`. Remove passwords, tokens and addresses before pasting.'
+    render: text
