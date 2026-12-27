@@ -1,11 +1,15 @@
-<p align="center"><img src="branding/logo/edda-wordmark.svg" alt="Edda" height="72"></p>
+<p align="center"><img src="docs/screenshots/en-banner.webp" alt="Edda — your music library, in order." width="100%"></p>
 
-<h3 align="center">Your music library, in order.</h3>
+<p align="center">
+  <a href="docs/configuration.md#install"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-5C1D1A?style=for-the-badge" alt="AGPL-3.0"></a>
+  <a href="https://ko-fi.com/jotnardev"><img src="https://img.shields.io/badge/Support_me-Ko--fi-FF5A4F?style=for-the-badge&logo=kofi&logoColor=white" alt="Ko-fi"></a>
+</p>
+
+<p align="center"><a href="https://jotnardev.github.io/edda/"><b>Website</b></a> · <a href="README.es.md"><b>Español</b></a></p>
 
 For people who still keep their own music. Edda is a self-hosted web app that fixes tags, covers, lyrics and
 file names on your server — and every change can be undone.
-
-[Website](https://jotnardev.github.io/edda/) · [Español](README.es.md)
 
 <img src="docs/screenshots/en-home.webp" alt="Your music library, in order.">
 
@@ -97,6 +101,10 @@ server. With `EDDA_SKALD=true` it shows the artist photos, logos, discographies 
 
 Found a bug or have an idea? [Open an issue](https://github.com/JotnarDev/edda/issues/new/choose). Want to build it
 with us? Read [CONTRIBUTING](CONTRIBUTING.md). Security reports go [in private](SECURITY.md).
+
+## Support Edda
+
+Edda is free. If it helps you keep your collection in order, you can [invite me to a coffee on Ko-fi](https://ko-fi.com/jotnardev).
 
 ## License
 

@@ -1,11 +1,15 @@
-<p align="center"><img src="branding/logo/edda-wordmark.svg" alt="Edda" height="72"></p>
+<p align="center"><img src="docs/screenshots/es-banner.webp" alt="Edda: tu colección de música, en orden." width="100%"></p>
 
-<h3 align="center">Tu colección de música, en orden.</h3>
+<p align="center">
+  <a href="docs/configuration.md#install"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-5C1D1A?style=for-the-badge" alt="AGPL-3.0"></a>
+  <a href="https://ko-fi.com/jotnardev"><img src="https://img.shields.io/badge/Ap%C3%B3yame-Ko--fi-FF5A4F?style=for-the-badge&logo=kofi&logoColor=white" alt="Ko-fi"></a>
+</p>
+
+<p align="center"><a href="https://jotnardev.github.io/edda/es/"><b>Página web</b></a> · <a href="README.md"><b>English</b></a></p>
 
 Para quien todavía guarda su propia música. Edda es una aplicación web que corre en tu servidor y arregla etiquetas,
 carátulas, letras y nombres de archivo. Y todo cambio se puede deshacer.
-
-[Página web](https://jotnardev.github.io/edda/es/) · [English](README.md)
 
 <img src="docs/screenshots/es-home.webp" alt="Tu colección de música, en orden.">
 
@@ -98,6 +102,10 @@ traducciones de letras que guardas en Edda.
 
 ¿Encontraste un fallo o tienes una idea? [Abre una incidencia](https://github.com/JotnarDev/edda/issues/new/choose).
 ¿Quieres programar? Lee [CONTRIBUTING](CONTRIBUTING.md). Los problemas de seguridad se reportan [en privado](SECURITY.md).
+
+## Apoya a Edda
+
+Edda es gratis. Si te ayuda a mantener tu colección en orden, puedes [invitarme a un café en Ko-fi](https://ko-fi.com/jotnardev).
 
 ## Licencia
 
