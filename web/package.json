@@ -13,10 +13,10 @@
   "devDependencies": {
     "@fontsource-variable/google-sans-flex": "^5.3.5",
     "@material-symbols/svg-400": "^0.51.0",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "svelte": "^5.63.0",
-    "svelte-check": "^4.8.1",
+    "svelte-check": "^4.8.2",
     "typescript": "^5.9.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   }
 }
