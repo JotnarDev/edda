@@ -1,6 +1,6 @@
 """The header of the READMEs: its own dark background, so it reads in GitHub's light and dark themes.
 
-    python3 docs/demo/make_banner.py <google-sans-flex-latin-rond-normal.woff2> <chrome>
+    python3 docs/demo/make_banner.py /tmp/demo-music <google-sans-flex-latin-rond-normal.woff2> <chrome>
 
 The font comes from web/node_modules/@fontsource-variable/google-sans-flex/files/ after `npm ci`."""
 import base64
@@ -10,10 +10,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-from make_demo import LIBRARY, cover
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+SHOWN = ("Radiohead", "Pink Floyd", "Daft Punk", "Miles Davis", "Fleetwood Mac", "Gorillaz", "Iron Maiden", "Metallica",
+         "Soda Stereo")
 TAGLINES = {"en": ("Your music library,", "in order.", "Tags · covers · lyrics · file names — on your own server"),
             "es": ("Tu colección de música,", "en orden.", "Etiquetas · carátulas · letras · nombres — en tu servidor")}
 
@@ -22,20 +23,20 @@ def uri(data: bytes, mime: str) -> str:
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
-def covers():
+def covers(music: Path):
+    """The covers of the demo library (make_real_demo.py keeps one per artist as artist.jpg)."""
     out = []
-    for artist, (_genre, albums) in LIBRARY.items():
-        for album, _year, style, colours, _names in albums:
-            buf = io.BytesIO()
-            cover(album, artist, style, colours).resize((420, 420)).save(buf, "PNG")
-            out.append(uri(buf.getvalue(), "image/png"))
+    for name in SHOWN:
+        buf = io.BytesIO()
+        Image.open(music / name / "artist.jpg").resize((420, 420)).save(buf, "PNG")
+        out.append(uri(buf.getvalue(), "image/png"))
     return out
 
 
-def main(font: Path, chrome: str):
-    pics = covers()
+def main(music: Path, font: Path, chrome: str):
+    pics = covers(music)
     logo = uri((ROOT / "branding/logo/edda-wordmark-reversed.svg").read_bytes(), "image/svg+xml")
-    tiles = "".join(f'<img src="{p}">' for p in (pics[0], pics[2], pics[4], pics[6], pics[1], pics[7], pics[5], pics[3], pics[8]))
+    tiles = "".join(f'<img src="{p}">' for p in pics)
     for lang, (a, b, sub) in TAGLINES.items():
         html = f"""<!doctype html><meta charset="utf-8"><style>
 @font-face {{ font-family: G; src: url({uri(font.read_bytes(), "font/woff2")}); font-weight: 100 900; }}
@@ -63,4 +64,4 @@ p {{ margin: 24px 0 0; font-size: 21px; color: #C6C5D0; }}
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2])
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])
