@@ -54,7 +54,7 @@ Etiquetas, carátulas, letras, nombres: el historial guarda lo que había antes.
 Además: edición en lote con vista de diferencias, limpieza de géneros, discografías con lo que te falta, duplicados,
 ReplayGain, playlists de Navidrome, MP3 · FLAC · M4A · Ogg · Opus, en PC y teléfono, en inglés y español.
 
-<sub>Los artistas y carátulas de las imágenes son inventados.</sub>
+<sub>Las carátulas de las imágenes pertenecen a sus dueños y se muestran solo para ilustrar cómo funciona Edda.</sub>
 
 ## Instálala en cinco minutos
 

@@ -12,3 +12,4 @@ web/node_modules/
 # Notas locales para Claude Code
 /CLAUDE.md
 android/build/
+_site/
