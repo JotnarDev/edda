@@ -44,7 +44,7 @@ def undo(client, hid):
 
 def value(field):
     return {"compilation": "1", "tracknumber": "3", "discnumber": "2", "date": "2001-02-03",
-            "originaldate": "2000-01-02"}.get(field, f"my {field}")
+            "originaldate": "2000-01-02", "rating": "4", "bpm": "120"}.get(field, f"my {field}")
 
 
 def test_every_field_is_written_and_undone(client, song):

@@ -8,7 +8,8 @@ ALBUM = "Artist B/Mixed Bag"
 
 
 def value(field):
-    return "1" if field == "compilation" else "3" if field in ("tracknumber", "discnumber") else "2001-02-03" if "date" in field else "abc"
+    fixed = {"compilation": "1", "tracknumber": "3", "discnumber": "3", "rating": "4", "bpm": "120"}
+    return fixed.get(field, "2001-02-03" if "date" in field else "abc")
 
 
 @pytest.mark.parametrize("field", FIELDS)

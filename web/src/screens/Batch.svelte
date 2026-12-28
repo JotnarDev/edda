@@ -15,7 +15,7 @@
 
   // fields worth changing on many albums at once
   const SETTABLE = ['genre', 'albumartist', 'artist', 'album', 'date', 'originaldate', 'compilation', 'organization', 'media',
-    'releasecountry', 'albumartistsort', 'artistsort', 'title', 'discnumber'];
+    'releasecountry', 'albumartistsort', 'artistsort', 'title', 'discnumber', 'composer', 'conductor', 'performer', 'comment', 'bpm', 'rating'];
   const L = $derived(LABELS());
 
   // ?filter=problems&fix=1 comes from the review queue

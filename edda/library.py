@@ -25,6 +25,7 @@ ALBUM_FIELDS = [
 TRACK_FIELDS = [
     "tracknumber", "discnumber", "title", "artist", "artistsort", "titlesort", "discsubtitle",
     "musicbrainz_trackid", "musicbrainz_releasetrackid", "musicbrainz_artistid",
+    "composer", "conductor", "performer", "comment", "isrc", "bpm", "rating",
 ]
 FIELDS = ALBUM_FIELDS + TRACK_FIELDS
 _index = {"albums": [], "ready": False, "when": 0}

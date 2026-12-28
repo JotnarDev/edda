@@ -41,10 +41,10 @@ def test_empty_value_removes_the_tag(client):
 
 
 def test_unknown_fields_are_ignored(client):
-    save(client, ONE, [{"file": MP3_1, "tags": {"comment": "hello", "title": "X"}}])
+    save(client, ONE, [{"file": MP3_1, "tags": {"mood": "hello", "title": "X"}}])
     t = tags_of(MP3_1)
     assert t["title"] == ["X"]
-    assert "comment" not in t
+    assert "mood" not in t
 
 
 def test_save_updates_the_index(client):

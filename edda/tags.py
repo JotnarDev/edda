@@ -1,7 +1,6 @@
 """How tag values are read and written: several values stay several values, and MP3 files keep their ID3 version."""
 
 from mutagen.easyid3 import EasyID3
-from mutagen.easymp4 import EasyMP4Tags
 from mutagen.id3 import ID3, ID3NoHeaderError
 
 from .formats import raw_id3
@@ -11,6 +10,7 @@ from .formats import raw_id3
 MULTI = {
     "genre", "artist", "albumartist", "artistsort", "albumartistsort", "organization", "catalognumber",
     "releasecountry", "media", "musicbrainz_albumtype", "musicbrainz_artistid", "musicbrainz_albumartistid",
+    "composer", "conductor", "performer", "isrc",
 }
 
 
@@ -88,27 +88,3 @@ def save(m, f):
         save_id3(m.tags._EasyID3__id3, f)
     else:
         m.save()
-
-
-# ------------------------------------------------------------------ keys mutagen's easy interfaces lack
-
-def _mp4_compilation():
-    """MP4 keeps it as a yes/no atom."""
-    def get(tags, key):
-        return ["1"] if tags["cpil"] else ["0"]
-
-    def put(tags, key, value):
-        tags["cpil"] = str(value[0] if isinstance(value, list) else value).strip() in ("1", "true", "yes")
-
-    def delete(tags, key):
-        del tags["cpil"]
-
-    EasyMP4Tags.RegisterKey("compilation", get, put, delete)
-
-
-_mp4_compilation()
-for _key, _name in (("originaldate", "originaldate"), ("organization", "LABEL"), ("catalognumber", "CATALOGNUMBER"),
-                    ("media", "MEDIA"), ("discsubtitle", "DISCSUBTITLE"),
-                    ("musicbrainz_releasegroupid", "MusicBrainz Release Group Id"),
-                    ("musicbrainz_releasetrackid", "MusicBrainz Release Track Id")):
-    EasyMP4Tags.RegisterFreeformKey(_key, _name)
