@@ -1,0 +1,35 @@
+# The download counter of the README. GitHub has no API for how often a container image was pulled, so this reads
+# the number on the package page and keeps it, as a shields.io endpoint, in the `badges` branch.
+name: Downloads badge
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/downloads.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          count=$(curl -fsSL "https://github.com/$REPO/pkgs/container/edda" \
+            | grep -A1 'Total downloads</span>' | grep -oP '<h3 title="\K[0-9]+')
+          # If the page changes shape, fail and keep the last number
+          test -n "$count"
+          git init -q badges && cd badges
+          git remote add origin "https://x-access-token:$TOKEN@github.com/$REPO.git"
+          git fetch -q --depth 1 origin badges && git checkout -q -B badges FETCH_HEAD || git checkout -q --orphan badges
+          printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"3DDC84"}\n' "$count" > downloads.json
+          git add downloads.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Downloads: $count"
+          git push -q origin badges
