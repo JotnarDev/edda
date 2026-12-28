@@ -2,7 +2,7 @@
 import shutil
 
 import mutagen
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from . import tags as tagio
 from .changes import check_undo, lyrics_backup
@@ -19,13 +19,30 @@ from .store import _lock, history_entries, rewrite_history
 router = APIRouter()
 
 
+# the filters of the History screen -> which entry kinds they show ("album": tags and covers, saved without a kind)
+KINDS = {"tags": {"album"}, "artist": {"artist", "logo", "artist-info"}}
+
+
 @router.get("/api/history")
-def history(album: str | None = None):
-    items = [e for e in history_entries() if not album or e["album"] == album]
-    return [{"id": e["id"], "ts": e["ts"], "album": e["album"], "files": len(e["files"] or e.get("replaygain") or e.get("nfo") or []),
-     "kind": e.get("kind", "album"),
-             "cover": e.get("cover"), "lyrics": len(e.get("lyrics", [])), "what": e.get("what", ""),
-             "undone": e.get("undone", False)} for e in reversed(items[-200:])]
+def history(album: str | None = None, kind: str = "all", q: str = "", before: str = "",
+            limit: int = Query(200, ge=1, le=1000)):
+    """Newest first. before=<id of the last one shown> gives the next page."""
+    entries = history_entries()
+    if before:  # by position, so it does not matter whether that entry matches the filters
+        entries = entries[:next((i for i, e in enumerate(entries) if e["id"] == before), 0)]
+    wanted, q = KINDS.get(kind, {kind}), q.strip().casefold()
+    out = []
+    for e in reversed(entries):
+        if (album and e["album"] != album) or (kind != "all" and e.get("kind", "album") not in wanted) \
+                or (q and q not in f"{e['album']} {e.get('what', '')}".casefold()):
+            continue
+        out.append({"id": e["id"], "ts": e["ts"], "album": e["album"],
+                    "files": len(e["files"] or e.get("replaygain") or e.get("nfo") or []), "kind": e.get("kind", "album"),
+                    "cover": e.get("cover"), "lyrics": len(e.get("lyrics", [])), "what": e.get("what", ""),
+                    "undone": e.get("undone", False)})
+        if len(out) == limit:
+            break
+    return out
 
 
 @router.post("/api/undo/{hid}")

@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { api } from './api.js';
   import { historyIcon, historyText } from './history.js';
   import { t, tServer } from './i18n.js';
@@ -14,19 +15,33 @@
   let items = $state(null);
   let busy = $state('');
 
-  async function load() {
-    try { items = await api('/api/history' + (album ? '?album=' + encodeURIComponent(album) : '')); } catch (err) { fail(err); items = []; }
+  const PAGE = 100;
+  let more = $state(false), loading = $state(false);
+  let asked = 0; // only the latest answer counts: typing in the filter sends several requests
+
+  /** The newest entries; older: the page after the last one shown. */
+  async function load(older = false, count = PAGE) {
+    const mine = ++asked;
+    const params = new URLSearchParams({ kind, q, limit: String(count) });
+    if (album) params.set('album', album);
+    if (older) params.set('before', items[items.length - 1].id);
+    loading = true;
+    try {
+      const page = await api('/api/history?' + params);
+      if (mine !== asked) return;
+      items = older ? [...items, ...page] : page;
+      more = page.length === count;
+    } catch (err) { fail(err); items ??= []; } finally { if (mine === asked) loading = false; }
   }
-  $effect(() => { album; app.when; load(); });
-  const shown = $derived((items || []).filter((h) => (kind === 'all' || (kind === 'tags' ? !h.kind || h.kind === 'album' : kind === 'artist' ? ['artist', 'logo', 'artist-info'].includes(h.kind) : h.kind === kind))
-    && (!q || `${h.album} ${h.what}`.toLowerCase().includes(q.toLowerCase()))));
+  $effect(() => { album; kind; q; app.when; untrack(() => load()); });
+  const shown = $derived(items || []);
   const day = (ts) => new Date(ts.replace(' ', 'T')).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
   const linkFor = (h) => (['artist', 'logo', 'artist-info'].includes(h.kind) ? href('artist', { name: h.album }) : h.album.startsWith('(') || (h.kind === 'duplicate' && !h.undone) ? null : href('album', { path: h.album }));
 
   async function doUndo(h) {
     if (!window.confirm(t('Restore the previous state of these files?'))) return;
     busy = h.id;
-    try { await undo(h.id); await load(); onundone?.(); } catch (err) { fail(err); } finally { busy = ''; }
+    try { await undo(h.id); await load(false, Math.min(1000, Math.max(PAGE, items.length))); onundone?.(); } catch (err) { fail(err); } finally { busy = ''; }
   }
 </script>
 
@@ -49,11 +64,13 @@
         {#if !h.undone && !app.cfg.readOnly}<Button variant="text" size="s" icon="undo" busy={busy === h.id} onclick={() => doUndo(h)}>{t('Undo')}</Button>{/if}
       </div>
     {/each}
+    {#if more}<div class="row older"><Button variant="text" busy={loading} onclick={() => load(true)}>{t('Show more')}</Button></div>{/if}
   </div>
 {/if}
 
 <style>
   .hl { display: flex; flex-direction: column; }
+  .older { justify-content: center; padding-top: 8px; }
   .day { padding: 16px 8px 6px; }
   .day:first-child { padding-top: 0; }
   .he { display: flex; align-items: center; gap: 14px; padding: 10px 8px; border-radius: 18px; min-width: 0; }
