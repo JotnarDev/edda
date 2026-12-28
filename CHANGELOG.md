@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-28)
+
+- MusicBrainz editions show the flag of their country; hovering says which one.
+
 ## 0.2.1 (2026-12-28)
 
 - MusicBrainz editions can be filtered by vinyl, CD or digital, and more editions of the same title are listed.

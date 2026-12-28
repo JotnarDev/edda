@@ -7,6 +7,7 @@
   import Button from '../lib/ui/Button.svelte';
   import Chip from '../lib/ui/Chip.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import Flag from '../lib/ui/Flag.svelte';
   import FilterChip from '../lib/ui/FilterChip.svelte';
   import { coverUrl, enc, fmtLen, LABELS } from '../lib/util.js';
 
@@ -131,7 +132,7 @@
           <button type="button" class="li res" onclick={() => load(r.id)}>
             <span class={['score', 'round', {hi: r.score >= 90}]}>{r.score}</span>
             <span class="t"><span class="n">{r.title} <span class="muted">— {r.artist}</span></span>
-              <span class="s">{r.date || t('no date')} · {r.country || '—'} · {tn(r.tracks, '{n} track', '{n} tracks')} · {r.format}{r.label ? ' · ' + r.label : ''}{r.status && r.status !== 'Official' ? ' · ' + r.status : ''}</span></span>
+              <span class="s">{r.date || t('no date')} · {#if r.country}<Flag code={r.country} />{:else}—{/if} · {tn(r.tracks, '{n} track', '{n} tracks')} · {r.format}{r.label ? ' · ' + r.label : ''}{r.status && r.status !== 'Official' ? ' · ' + r.status : ''}</span></span>
             {#if bySound}<Chip tone="primary">{t('{n} of {m} songs recognized', { n: r.recognized, m: ed.data.tracks.length })}</Chip>{/if}
             {#if r.same_count}<Chip tone="ok" icon="check">{t('same track count')}</Chip>{/if}
             {#if r.type}<Chip>{r.type}</Chip>{/if}
