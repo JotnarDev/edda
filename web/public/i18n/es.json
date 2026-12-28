@@ -1,4 +1,5 @@
 {
+  "The MusicBrainz tab of the album writes its IDs so it matches.": "La pestaña MusicBrainz del álbum escribe sus ID para que coincida.",
   "Library figures": "Cifras de la biblioteca",
   "Format": "Formato",
   "Undid {n} of {total}, then stopped.": "Se deshicieron {n} de {total} y se detuvo.",
@@ -133,7 +134,6 @@
   "Change cover": "Cambiar portada",
   "Change photo": "Cambiar foto",
   "Close all sessions": "Cerrar todas las sesiones",
-  "Compare with MusicBrainz": "Comparar con MusicBrainz",
   "Compilation (1 = yes)": "Recopilatorio (1 = sí)",
   "Compilations": "Recopilatorios",
   "Complete studio discography": "Discografía de estudio completa",
@@ -411,7 +411,6 @@
   "{n} tracks": "{n} pistas",
   "{n} values copied into the editor. Review them and press “Save to files”.": "{n} valores copiados al editor. Revísalos y pulsa «Guardar en los archivos».",
   "— don't match —": "— sin emparejar —",
-  "“Compare with MusicBrainz” on the album writes its IDs so it matches.": "«Comparar con MusicBrainz» en el álbum escribe sus ID para que coincida.",
   "A few lines about the album: when and how it was made, what it is known for.": "Unas líneas sobre el álbum: cuándo y cómo se hizo, por qué se le conoce.",
   "About this album": "Sobre este álbum",
   "Did you know?": "¿Sabías que…?",
