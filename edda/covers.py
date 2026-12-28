@@ -19,7 +19,7 @@ from PIL import Image
 
 from .caching import cached_bytes, cached_file
 from .config import FOLDER_COVER_NAMES, IMAGES, MAX_COVER, THUMBS, UA
-from .paths import safe
+from .paths import album_dir, disc_dirs, safe
 from .tags import save_id3
 
 router = APIRouter()
@@ -153,6 +153,16 @@ def folder_images(folder: Path) -> list:
                   if f.is_file() and f.suffix.lower() in IMAGES and f.stem.lower() in FOLDER_COVER_NAMES)
 
 
+def album_images(folder: Path) -> list:
+    """Cover images of an album, those in its disc folders too."""
+    return [f for d in [folder, *disc_dirs(folder)] for f in folder_images(d)]
+
+
+def song_images(f: Path) -> list:
+    """The folder images a song is shown with: its own folder's first, else the album's."""
+    return folder_images(f.parent) or album_images(album_dir(f))
+
+
 def normalize_image(raw: bytes, min_px: int = 200) -> tuple[bytes, str]:
     """Any image -> JPEG (or PNG if it has transparency), at most MAX_COVER px."""
     try:
@@ -176,14 +186,14 @@ def normalize_image(raw: bytes, min_px: int = 200) -> tuple[bytes, str]:
 def cover_version(folder: Path, first: Path) -> int:
     """Changes whenever the album's cover could have changed (folder image or the first track)."""
     try:
-        return int(max([first.stat().st_mtime] + [f.stat().st_mtime for f in folder_images(folder)]))
+        return int(max([first.stat().st_mtime] + [f.stat().st_mtime for f in [*folder_images(folder), *song_images(first)]]))
     except OSError:
         return 0
 
 
 def cover_bytes(f: Path):
     """Album cover for a track: the folder image wins over the embedded one (same order as Navidrome)."""
-    imgs = folder_images(f.parent)
+    imgs = song_images(f)
     if imgs:
         return imgs[0].read_bytes()
     try:

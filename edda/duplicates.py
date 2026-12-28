@@ -15,7 +15,7 @@ from .config import AUDIO, MUSIC, TRASH
 from .library import _index
 from .navidrome import rescan_after_save
 from .organize import _reindex, _rewrite_history
-from .paths import audio_files, rel, safe
+from .paths import audio_files, disc_dirs, rel, safe
 from .store import _lock, log_entry
 from .text import fold
 
@@ -123,7 +123,9 @@ def remove(req: RemoveRequest):
             raise HTTPException(409, "these are no longer copies of the same album: look again")
         for path in req.remove:
             folder = safe(path)
-            if folder == MUSIC or any(f.suffix.lower() in AUDIO for d in folder.iterdir() if d.is_dir() for f in d.rglob("*")):
+            own = disc_dirs(folder)  # its discs go with it; any other folder with music does not
+            if folder == MUSIC or any(f.suffix.lower() in AUDIO for d in folder.iterdir() if d.is_dir() and d not in own
+                                      for f in d.rglob("*")):
                 raise HTTPException(409, f"{path!r} has other albums inside: move it by hand")
         done = []
         for path in req.remove:

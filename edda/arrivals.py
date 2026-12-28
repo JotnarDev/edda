@@ -26,7 +26,7 @@ from .library import _index, track_order
 from .musicbrainz import mb_release, mb_search, norm_title
 from .navidrome import rescan_after_save
 from .notify import send_later
-from .paths import audio_files, rel, safe
+from .paths import audio_files, disc_number, rel, safe
 
 router = APIRouter()
 _lock = threading.Lock()
@@ -73,6 +73,12 @@ def note(albums: list[dict]):
         new = []
         for a in albums:
             if a["path"] not in data:
+                discs = [v for k, v in data.items()  # listed disc by disc until now: the same album, not a new one
+                         if k.startswith(a["path"] + "/") and disc_number(k[len(a["path"]) + 1:]) is not None]
+                if discs:
+                    data[a["path"]] = dict(min(discs, key=lambda v: v["seen"]))
+                    changed = True
+                    continue
                 data[a["path"]] = {"seen": _oldest(a, now) if first else now}
                 changed = True
                 if not first:

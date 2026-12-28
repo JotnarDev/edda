@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from . import config
 from .changes import record
 from .config import AUDIO, COVERS_BAK, LRCLIB, MUSIC, TRASH, UA
-from .paths import audio_files, rel, safe
+from .paths import album_dir, audio_files, rel, safe
 from .store import _lock, log_entry, stopping
 
 router = APIRouter()
@@ -216,7 +216,7 @@ def set_lyrics(req: LyricsRequest):
     if not req.remove and not text:
         raise HTTPException(400, "no lyrics: use Remove to delete them")
     kind = None if req.remove else ("synced" if LRC_LINE.search(text) else "plain")
-    entry = {"id": uuid.uuid4().hex[:12], "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "album": rel(f.parent),
+    entry = {"id": uuid.uuid4().hex[:12], "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "album": rel(album_dir(f)),
              "kind": "lyrics", "files": [], "what": f.stem}
     with _lock:
         write_lyrics(f, kind, text, entry)

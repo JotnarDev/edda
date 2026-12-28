@@ -123,7 +123,8 @@ def _restore(e: dict, hid: str) -> int:
     fold = e.get("folder")
     if fold:
         folder = safe(e["album"])
-        (folder / fold["written"]).unlink(missing_ok=True)
+        for name in [fold["written"], *fold.get("also", [])]:
+            (folder / name).unlink(missing_ok=True)
         for name in fold["moved"]:
             src = COVERS_BAK / hid / "folder" / name
             if src.exists() and not (folder / name).exists():

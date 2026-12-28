@@ -10,6 +10,7 @@ Each album is written as one history entry, so it can be undone like any save.
 import os
 import re
 from collections import Counter
+from pathlib import Path
 
 import mutagen
 from fastapi import APIRouter, HTTPException
@@ -17,7 +18,7 @@ from pydantic import BaseModel
 
 from .library import ALBUM_FIELDS, FIELDS, track_order
 from .navidrome import rescan_after_save
-from .paths import audio_files, rel, safe
+from .paths import audio_files, disc_number, rel, safe
 from .tags import MULTI
 from .writing import SaveRequest, TrackChange, write_album
 
@@ -97,7 +98,7 @@ def plan_album(path: str, ops: Ops) -> dict:
     folder = safe(path)
     if not folder.is_dir():
         raise HTTPException(404, f"folder not found: {path}")
-    tracks = [{"file": rel(f), "name": f.name, "tags": _read(f)} for f in audio_files(folder)]
+    tracks = [{"file": rel(f), "name": f.relative_to(folder).as_posix(), "tags": _read(f)} for f in audio_files(folder)]
     tracks.sort(key=track_order)
     new = [dict(t["tags"]) for t in tracks]
 
@@ -123,7 +124,8 @@ def plan_album(path: str, ops: Ops) -> dict:
                 return None
         by_disc: dict[str, list[int]] = {}
         for i, t in enumerate(new):
-            by_disc.setdefault((t.get("discnumber") or "1").split("/")[0], []).append(i)
+            folder_disc = disc_number(Path(tracks[i]["file"]).parent.name) or 1
+            by_disc.setdefault((t.get("discnumber") or str(folder_disc)).split("/")[0], []).append(i)
         for idx in by_disc.values():
             used = {num(new[i].get("tracknumber")) for i in idx} - {None}
             total = len(idx)

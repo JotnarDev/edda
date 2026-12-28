@@ -186,10 +186,10 @@
                 <span class="n ellipsis">{moves ? p.to : p.album}</span>
                 <span class="s">
                   {#if p.conflict}<span class="err">{tServer(p.conflict)}</span>
-                  {:else}{[moves ? `${t('from')} ${p.album}` : t('same folder'), p.files.length ? tn(p.files.length, '{n} file renamed', '{n} files renamed') : ''].filter(Boolean).join(' · ')}{/if}
+                  {:else}{[moves ? `${t('from')} ${p.album}` : t('same folder'), p.files.length ? tn(p.files.length, '{n} file renamed', '{n} files renamed') : '', p.extras?.length ? tn(p.extras.length, '{n} other file moved', '{n} other files moved') : ''].filter(Boolean).join(' · ')}{/if}
                 </span>
               </span>
-              {#if p.files.length}
+              {#if p.files.length || p.extras?.length}
                 <button type="button" class="more" aria-expanded={open.has(p.album)} aria-label={t('Show files')} onclick={() => (open = toggle(open, p.album))}>
                   <Icon name={open.has(p.album) ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
                 </button>
@@ -200,6 +200,9 @@
                 {#each p.files as f (f.from)}
                   <li><span class="was ellipsis">{f.from}</span><Icon name="arrow_forward" size={14} /><span class="new ellipsis">{f.to}</span>
                     <span class="tiny muted" title={f.sidecars.map((x) => x[1]).join('\n')}>{f.sidecars.length ? '+' + f.sidecars.length : ''}</span></li>
+                {/each}
+                {#each p.extras || [] as [from, to] (from)}
+                  <li><span class="was ellipsis">{from}</span><Icon name="arrow_forward" size={14} /><span class="new ellipsis">{to}</span><span></span></li>
                 {/each}
               </ul>
             {/if}

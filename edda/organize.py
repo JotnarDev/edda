@@ -22,7 +22,7 @@ from . import arrivals, settings
 from .config import AUDIO, MUSIC
 from .library import _index, _index_lock, album_entry, track_order
 from .navidrome import rescan_after_save
-from .paths import audio_files, rel, safe
+from .paths import audio_files, disc_dirs, disc_number, rel, safe
 from .store import _lock, history_entries, log_entry, rewrite_history
 
 router = APIRouter()
@@ -107,6 +107,25 @@ def sidecars(f: Path, names: list[str]) -> list[str]:
     return [n for n in names if n != f.name and n.startswith(pre) and Path(n).suffix.lower() not in AUDIO]
 
 
+def _sidecars_in(f: Path, names: list[str]) -> list[str]:
+    """sidecars() for names given relative to the album folder."""
+    base = {os.path.basename(n): n for n in names}
+    return [base[n] for n in sidecars(f, list(base))]
+
+
+def _extras(discs: list[Path], folder: Path, rows: list[dict], others: list[str], taken: set) -> list[list[str]]:
+    """When the songs leave a disc folder, its booklets and images go up with them, unless the name is in use there."""
+    staying = {os.path.dirname(r["to"]) for r in rows}
+    used = {n.casefold() for n in others if "/" not in n} | {n.casefold() for n in taken}
+    moves = []
+    for name in others:
+        where, base = os.path.split(name)
+        if where and where not in staying and base.casefold() not in used:
+            moves.append([name, base])
+            used.add(base.casefold())
+    return moves
+
+
 def plan_album(path: str, tpl: str) -> dict:
     folder = safe(path)
     if not folder.is_dir():
@@ -122,38 +141,52 @@ def plan_album(path: str, tpl: str) -> dict:
     discs = {_num(_first(t, "discnumber")) for t in tags.values()} - {None}
     multi = len(discs) > 1
     rows, dirs = [], set()
+    discs_dirs = disc_dirs(folder)
+    if discs_dirs:  # the folder says the disc of a song without the tag
+        for f in files:
+            if _num(_first(tags[f], "discnumber")) is None:
+                tags[f]["discnumber"] = [str(disc_number(f.parent.name))]
+        multi = True
     order = sorted(files, key=lambda f: track_order({"tags": {k: _first(tags[f], k) for k in ("discnumber", "tracknumber")},
                                                      "name": f.name}))
     for f in order:
         target = render(tpl, track_fields(f, tags[f], multi))
         d, name = target.rsplit("/", 1)
         dirs.add(d)
-        rows.append({"from": f.name, "to": name + f.suffix, "dir": d})
-    out = {"album": path, "to": path, "files": [], "conflict": None, "changed": False}
+        rows.append({"from": f.relative_to(folder).as_posix(), "to": name + f.suffix, "dir": d})
+    out = {"album": path, "to": path, "files": [], "extras": [], "conflict": None, "changed": False}
     if not rows:
         return out
     if len(dirs) > 1:
-        out["conflict"] = "tracks would go to different folders: " + ", ".join(sorted(dirs)[:3])
-        out["to"] = sorted(dirs)[0]
+        parents = {os.path.dirname(d) for d in dirs}
+        if len(parents) == 1 and all(disc_number(os.path.basename(d)) is not None for d in dirs):
+            out["to"] = parents.pop()  # the template keeps disc folders inside the album
+            for r in rows:
+                r["to"] = f"{os.path.basename(r.pop('dir'))}/{r['to']}"
+        else:
+            out["conflict"] = "tracks would go to different folders: " + ", ".join(sorted(dirs)[:3])
+            out["to"] = sorted(dirs)[0]
     else:
         out["to"] = dirs.pop()
-    names = sorted(x.name for x in folder.iterdir() if x.is_file())
+    everything = sorted(x.relative_to(folder).as_posix() for d in [folder, *discs_dirs] for x in d.iterdir() if x.is_file())
     moving = {r["from"] for r in rows}
     for r, f in zip(rows, order, strict=True):
-        r.pop("dir")
-        new_stem = Path(r["to"]).stem
-        r["sidecars"] = [[s, new_stem + s[len(f.stem):]] for s in sidecars(f, names)]
+        r.pop("dir", None)
+        here, new_stem = os.path.dirname(r["from"]), os.path.splitext(r["to"])[0]
+        names = [n for n in everything if os.path.dirname(n) == here]
+        r["sidecars"] = [[s, new_stem + os.path.basename(s)[len(f.stem):]] for s in _sidecars_in(f, names)]
     out["files"] = [r for r in rows if r["from"] != r["to"] or any(a != b for a, b in r["sidecars"])]
-    out["changed"] = bool(out["files"]) or out["to"] != path
+    finals = [r["to"] for r in rows] + [b for r in rows for _, b in r["sidecars"]]
+    own = {a for r in rows for a, _ in r["sidecars"]}
+    out["extras"] = _extras(discs_dirs, folder, rows, [n for n in everything if n not in moving | own], set(finals))
+    out["changed"] = bool(out["files"] or out["extras"]) or out["to"] != path
     if out["conflict"]:
         return out
-    finals = [r["to"] for r in rows] + [b for r in rows for _, b in r["sidecars"]]
     dup = sorted({n for n in finals if finals.count(n) > 1})
     if dup:
         out["conflict"] = f"two files would be called {dup[0]!r}"
         return out
-    own = {a for r in rows for a, _ in r["sidecars"]}
-    staying = set(names) - moving - own  # covers and other files keep their names
+    staying = set(everything) - moving - own - {a for a, _ in out["extras"]}  # these keep their names
     clash = sorted(staying & set(finals))
     if clash:
         out["conflict"] = f"{clash[0]!r} already exists in the folder"
@@ -180,7 +213,13 @@ def _rename_all(folder: Path, pairs: list[tuple[str, str]]):
         os.rename(folder / a, t)
         tmp.append((t, b))
     for t, b in tmp:
+        (folder / b).parent.mkdir(parents=True, exist_ok=True)
         os.rename(t, folder / b)
+    for d in {os.path.dirname(a) for a, b in pairs if a != b} - {""}:  # disc folders left empty
+        try:
+            (folder / d).rmdir()
+        except OSError:
+            pass
 
 
 def _move_dir(src: Path, dest: Path):
@@ -288,7 +327,7 @@ def _reindex(old: str, new: str | None):
         albums = [a for a in _index["albums"] if a["path"] != old and a["path"] != new]
         if new:
             folder = MUSIC / new
-            aud = [f.name for f in audio_files(folder)]
+            aud = [f.relative_to(folder).as_posix() for f in audio_files(folder)]
             if aud:
                 albums.append(album_entry(folder, aud))
                 albums.sort(key=lambda a: a["path"])
@@ -309,6 +348,7 @@ def apply_plan(p: dict) -> dict:
     old, new = p["album"], p["to"]
     folder = safe(old)
     pairs = [(r["from"], r["to"]) for r in p["files"]] + [(a, b) for r in p["files"] for a, b in r["sidecars"]]
+    pairs += [(a, b) for a, b in p["extras"]]
     _rename_all(folder, pairs)
     carried = []
     if new != old:
@@ -323,7 +363,9 @@ def apply_plan(p: dict) -> dict:
              "what": old if old != new else "", "files": [],
              "rename": {"from": old, "to": new, "pairs": pairs, "carried": carried}}
     log_entry(entry)
-    _rewrite_history(_file_map(old, new, p["files"]), entry["id"])
+    mapping = _file_map(old, new, p["files"])
+    mapping.update({f"{old}/{a}": f"{new}/{b}" for a, b in p["extras"]})
+    _rewrite_history(mapping, entry["id"])
     if new != old:
         _rewrite_genres(old, new)
         arrivals.move(old, new)
@@ -344,12 +386,12 @@ def undo_rename(e: dict) -> int:
     if taken:
         raise HTTPException(409, f"Not undone: {taken[0]!r} exists again, and it would be overwritten")
     added = []  # lyrics written since the rename: they go back with their song
-    names = sorted(x.name for x in folder.iterdir() if x.is_file())
     for a, b in r["pairs"]:
         if Path(b).suffix.lower() in AUDIO and (folder / b).is_file():
-            for s in sidecars(folder / b, names):
+            names = sorted(x.relative_to(folder).as_posix() for x in (folder / b).parent.iterdir() if x.is_file())
+            for s in _sidecars_in(folder / b, names):
                 if s not in ours:
-                    target = Path(a).stem + s[len(Path(b).stem):]
+                    target = os.path.splitext(a)[0] + os.path.basename(s)[len(Path(b).stem):]
                     if (folder / target).exists():
                         raise HTTPException(409, f"Not undone: {target!r} exists again, and it would be overwritten")
                     added.append((target, s))
@@ -366,8 +408,7 @@ def undo_rename(e: dict) -> int:
         _move_dir(folder, back)
         _tidy(folder.parent, back.parent)
         folder = back
-    present = {x.name for x in folder.iterdir()}
-    _rename_all(folder, [(b, a) for a, b in pairs if b in present])
+    _rename_all(folder, [(b, a) for a, b in pairs if (folder / b).exists()])
     mapping = {new: old} if new != old else {}
     for a, b in pairs:
         mapping[f"{new}/{b}"] = f"{old}/{a}"

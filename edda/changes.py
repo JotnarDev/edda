@@ -69,7 +69,7 @@ def targets(e: dict):
     for fe in e.get("replaygain") or []:
         path = config.MUSIC / fe["file"]
         yield Target(("gain", fe["file"]), lambda p=path: _gain(p), fe, "replaygain", path, fe["before"])
-    sides = [(e["folder"], e["album"], [*e["folder"]["moved"], e["folder"]["written"]])] if e.get("folder") else []
+    sides = [(e["folder"], e["album"], [*e["folder"]["moved"], e["folder"]["written"], *e["folder"].get("also", [])])] if e.get("folder") else []
     sides += [(ly, ly["dir"], [*ly["moved"], ly.get("written")]) for ly in e.get("lyrics") or []]
     sides += [(e[k], e["album"], [*e[k]["moved"], e[k].get("written")]) for k in ("artist", "logo") if e.get(k)]
     if e.get("info") is not None:
