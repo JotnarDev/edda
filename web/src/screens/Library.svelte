@@ -20,6 +20,8 @@
   let filter = $state(fresh ? route.params.f || 'all' : left.filter);
   let sort = $state(route.params.sort || localStorage.getItem('libSort') || 'artist');
   let view = $state(localStorage.getItem('libView') || 'grid');
+  let compact = $state(localStorage.getItem('libCompact') === '1'); // low rows and small covers
+  $effect(() => { localStorage.setItem('libCompact', compact ? '1' : '0'); });
   let shown = $state(fresh ? 120 : left.shown);
   let sentinel = $state();
   $effect(() => { localStorage.setItem('libSort', sort); localStorage.setItem('libView', view); });
@@ -77,6 +79,7 @@
       {#each SORTS as [k, l] (k)}<option value={k}>{l}</option>{/each}
     </select>
     {/if}
+    <IconButton icon="density_small" label={t('Compact mode')} selected={compact} onclick={() => (compact = !compact)} />
     <div class="views">
       <IconButton icon="grid_view" label={t('Grid')} selected={view === 'grid'} onclick={() => setView('grid')} />
       <IconButton icon="view_list" label={t('List')} selected={view === 'list'} onclick={() => setView('list')} />
@@ -85,7 +88,7 @@
   </header>
 
   {#if view === 'table'}
-    <TrackTable />
+    <TrackTable {compact} />
   {:else}
   <div class="chips">
     {#each FILTERS as [k, l] (k)}
@@ -98,7 +101,7 @@
   {:else if !items.length}
     <Empty icon="search_off" title={t('Nothing matches.')} text={t('Try another word or filter.')} />
   {:else if view === 'grid'}
-    <div class="grid">
+    <div class={['grid', {compact}]}>
       {#each items.slice(0, shown) as a (a.path)}
         <a class="alb" onclick={remember} href={href('album', { path: a.path })} title={a.problems.map(tServer).join(', ')}>
           <div class="cw"><Cover src={coverUrl(a.first, 300, a.cv)} name={a.album} radius="20px" />
@@ -109,10 +112,10 @@
       {/each}
     </div>
   {:else}
-    <div class="card tight list">
+    <div class={['card tight list', {compact}]}>
       {#each items.slice(0, shown) as a (a.path)}
         <a class="li" onclick={remember} href={href('album', { path: a.path })}>
-          <Cover src={coverUrl(a.first, 96, a.cv)} name={a.album} size={48} radius="12px" />
+          <Cover src={coverUrl(a.first, 96, a.cv)} name={a.album} size={compact ? 28 : 48} radius={compact ? '6px' : '12px'} />
           <span class="t"><span class="n">{a.album}</span><span class="s">{a.albumartist || a.artist}{a.date ? ' · ' + a.date : ''} · {tn(a.tracks, '{n} track', '{n} tracks')}</span></span>
           <span class="probs small">{#each a.problems.slice(0, 2) as p (p)}<span class="pr">{tServer(p)}</span>{/each}</span>
           <span class="st {status(a)}" aria-hidden="true"></span>
@@ -145,6 +148,13 @@
   .st.warn { background: var(--warn); }
   .st.bad { background: var(--bad); }
   .list { padding: 8px; }
+  .grid.compact { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px 10px; }
+  .grid.compact .cw { margin-bottom: 4px; }
+  .grid.compact .n { font-size: 13px; }
+  .grid.compact .s { font-size: 12px; }
+  .list.compact .li { min-height: 0; padding-block: 2px; }
+  .list.compact .t { display: flex; flex-direction: row; gap: 12px; align-items: baseline; }
+  .list.compact .pr { padding: 0 8px; }
   .probs { display: flex; gap: 6px; flex: none; }
   .pr { background: var(--s-high); color: var(--on-var); padding: 3px 10px; border-radius: 12px; white-space: nowrap; }
   .more { text-align: center; padding: 24px; }
