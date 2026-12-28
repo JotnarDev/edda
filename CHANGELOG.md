@@ -10,6 +10,8 @@
 - Titles in Japanese, Russian, Korean, Greek and other scripts are no longer taken for one another.
 - `CD1` / `CD2` subfolders are one multi-disc album.
 - Fix: renaming to a very long name could leave a song hidden under a temporary name.
+- Genres: `Pop/Rock` is one genre (a switch in Settings splits on `/` again), acronyms such as `EDM` keep their
+  capitals, and genres written in other scripts are no longer merged with others.
 
 ## 0.1.0 (2026-12-27)
 
