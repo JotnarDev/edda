@@ -98,3 +98,56 @@ def test_a_v23_wav_stays_v23(client):
     save(client, f, {"title": "New", "artist": "A; B"})
     loaded = WAVE(f, translate=False).tags
     assert isinstance(loaded, ID3) and loaded.version[:2] == (2, 3) and str(loaded["TIT2"]) == "New"
+
+
+def with_info(f, **chunks):
+    """A silent WAV with a RIFF INFO list and no ID3, as old programs tag them."""
+    def chunk(key, data):
+        return key + len(data).to_bytes(4, "little") + data + b"\0" * (len(data) % 2)
+    wav = (FIXTURES / "silence.wav").read_bytes()
+    info = chunk(b"LIST", b"INFO" + b"".join(chunk(k.encode(), v + b"\0") for k, v in chunks.items()))
+    body = wav[8:] + b"\0" * (len(wav) % 2) + info
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"RIFF" + len(body).to_bytes(4, "little") + body)
+    reindex()
+    return f
+
+
+OLD = {"title": "Caf\u00e9", "artist": "A; B", "album": "Old", "tracknumber": "7", "genre": "Jazz"}
+
+
+def old_wav():
+    return with_info(MUSIC / ALBUM / "01 - Song.wav", INAM="Caf\u00e9".encode("cp1252"), IART=b"A; B", IPRD=b"Old",
+                     IPRT=b"7", IGNR=b"Jazz")
+
+
+def test_wav_info_tags_are_read_without_touching_the_file(client):
+    f = old_wav()
+    before = f.read_bytes()
+    assert read(client) == OLD
+    assert f.read_bytes() == before
+
+
+def test_changing_one_field_of_a_wav_with_info_keeps_the_others_and_undoes(client):
+    f = old_wav()
+    hid = save(client, f, {"title": "New"})
+    assert read(client) == {**OLD, "title": "New"}
+    undo(client, hid)
+    assert read(client) == OLD
+
+
+def test_a_cover_on_a_wav_with_info_keeps_its_tags(client):
+    f = old_wav()
+    hid = save(client, f, cover_data=data_url(image_bytes()))
+    assert read(client) == OLD and covers.has_cover(f)
+    undo(client, hid)
+    assert read(client) == OLD and not covers.has_cover(f)
+
+
+def test_id3_wins_over_info(client):
+    f = old_wav()
+    audio = WAVE(f)
+    audio.add_tags()
+    audio.tags.save(f)
+    reindex()
+    assert read(client) == {}

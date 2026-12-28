@@ -11,6 +11,7 @@
 - `.m3u` playlists follow songs that are renamed or set aside, and undo puts them back.
 - New fields: composer, conductor, performer, comment, ISRC, BPM and rating.
 - New formats: WAV, AIFF, DSF, WavPack, Monkey's Audio and WMA.
+- WAV files tagged the old way (RIFF INFO) are read; the first change copies those values into an ID3 tag.
 - The history is paged and filtered on the server: no more 200-entry limit.
 - Fix: label, catalog number, original date and other fields could not be saved into m4a files.
 - Undo never overwrites or deletes something newer: it says which changes to undo first. An undone entry is not

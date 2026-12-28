@@ -1,7 +1,8 @@
 """One way to open any song: open_file(f).tags takes Edda's field names whatever the format calls them.
 
 MP3, FLAC, M4A, Ogg and Opus: mutagen's "easy" interface. WAV, AIFF and DSF carry an ID3 tag, seen through the same
-easy interface as MP3. WavPack and Monkey's Audio (APEv2) and WMA (ASF) get the names MusicBrainz Picard writes.
+easy interface as MP3; a WAV without one may still have the older RIFF INFO list.
+WavPack and Monkey's Audio (APEv2) and WMA (ASF) get the names MusicBrainz Picard writes.
 """
 import re
 from collections.abc import MutableMapping
@@ -138,9 +139,57 @@ def _easy(id3: ID3) -> EasyID3:
     return easy
 
 
+# ------------------------------------------------------------------ RIFF INFO, the old tags of WAV files
+
+_INFO = {b"INAM": "title", b"IART": "artist", b"IPRD": "album", b"ICRD": "date", b"IGNR": "genre",
+         b"ICMT": "comment", b"IPRT": "tracknumber", b"ITRK": "tracknumber", b"IMUS": "composer"}
+
+
+def _text(raw: bytes) -> str:
+    raw = raw.split(b"\0")[0]
+    try:
+        return raw.decode("utf-8").strip()
+    except UnicodeDecodeError:  # no encoding is declared: what is not UTF-8 is almost always Windows
+        return raw.decode("cp1252", errors="replace").strip()
+
+
+def riff_info(f) -> dict:
+    """field -> text, from the LIST INFO chunk. The sound is skipped over, never read."""
+    found = {}
+    with open(f, "rb") as h:
+        head = h.read(12)
+        if head[:4] != b"RIFF" or head[8:] != b"WAVE":
+            return found
+        while len(chunk := h.read(8)) == 8:
+            size = int.from_bytes(chunk[4:], "little")
+            after = h.tell() + size + size % 2  # chunks start on even bytes
+            if chunk[:4] == b"LIST" and h.read(4) == b"INFO":
+                data, at = h.read(min(max(size - 4, 0), 1_000_000)), 0
+                while at + 8 <= len(data):
+                    key, length = data[at:at + 4], int.from_bytes(data[at + 4:at + 8], "little")
+                    value = _text(data[at + 8:at + 8 + length])
+                    if key in _INFO and value:
+                        found.setdefault(_INFO[key], value)
+                    at += 8 + length + length % 2
+            h.seek(after)
+    return found
+
+
+def _add_id3(audio, f) -> None:
+    """A new ID3 tag, starting from what INFO says: it is what gets read from now on, so nothing may be left behind."""
+    audio.add_tags()
+    if Path(f).suffix.lower() == ".wav":
+        easy = _easy(audio.tags)
+        for field, text in riff_info(f).items():
+            several = field in ("artist", "genre", "composer")
+            easy[field] = [v.strip() for v in text.split(";") if v.strip()] if several else [text]
+
+
 class _Chunked:
-    def __init__(self, audio):
+    def __init__(self, audio, f):
         self.audio, self.info = audio, audio.info
+        if audio.tags is None and Path(f).suffix.lower() == ".wav" and riff_info(f):
+            _add_id3(audio, f)  # in memory only: the file changes when something is saved
         self.tags = None if audio.tags is None else _easy(audio.tags)
 
     def add_tags(self):
@@ -152,7 +201,7 @@ def open_file(f):
     """Like mutagen.File(f, easy=True): None for something that is not a song; raises for a damaged one."""
     ext = Path(f).suffix.lower()
     if ext in CHUNKED:
-        return _Chunked(CHUNKED[ext](f))
+        return _Chunked(CHUNKED[ext](f), f)
     if ext in MAPPED:
         cls, names = MAPPED[ext]
         return _Mapped(cls(f), names)
@@ -178,7 +227,7 @@ def open_id3(f) -> ID3:
             return ID3()
     audio = CHUNKED[ext](f)
     if audio.tags is None:
-        audio.add_tags()
+        _add_id3(audio, f)
     return audio.tags
 
 
