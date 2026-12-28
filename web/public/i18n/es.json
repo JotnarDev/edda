@@ -1,4 +1,9 @@
 {
+  "This browser cannot play {format} files.": "Este navegador no puede reproducir archivos {format}.",
+  "Player": "Reproductor",
+  "Previous song": "Canción anterior",
+  "Next song": "Canción siguiente",
+  "Position": "Posición",
   "New value": "Valor nuevo",
   "Empty removes the field": "Vacío elimina el campo",
   "Nothing is written yet: you review the changes before saving them.": "Todavía no se escribe nada: revisas los cambios antes de guardarlos.",

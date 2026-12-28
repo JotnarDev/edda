@@ -6,6 +6,7 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { api, post } from '../api.js';
   import { fmtNum, t, tn, tServer } from '../i18n.js';
+  import { play, player } from '../player.svelte.js';
   import { addGuard, href } from '../router.svelte.js';
   import { app, fail, loadAlbums, loadDash, toast, undoGroup } from '../state.svelte.js';
   import Button from '../ui/Button.svelte';
@@ -23,7 +24,7 @@
   const all = columns();
   let list = $state.raw(layout(all));
   const shown = $derived(list.filter((c) => c.on).map((c) => all.find((a) => a.id === c.id)));
-  const template = $derived(['32px', ...shown.map((c) => c.width)].join(' '));
+  const template = $derived(['32px', '30px', ...shown.map((c) => c.width)].join(' '));
   let choosing = $state(false);
 
   let rows = $state.raw(cache);
@@ -87,6 +88,9 @@
   const pickAll = () => (picked = allPicked ? new Set() : new Set(keys));
   let bulk = $state(false);
 
+  const sounding = (file) => player.file === file && player.playing;
+  const playRow = (n) => view[n] && play(view, n);
+
   // ---------------- only the rows in sight exist in the page
   const rowH = $derived(compact ? 27 : 36);
   const HEAD = 34;
@@ -142,6 +146,7 @@
       if (e.shiftKey) pick(at.r, { shift: true }); else anchor = null;
     }
     else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); edit(); }
+    else if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); playRow(active.r); }
     else if (e.key === ' ') { e.preventDefault(); pick(active.r, { ctrl: true }); }
     else if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); picked = new Set(keys); }
     else if (e.key === 'Escape' && picked.size) { e.preventDefault(); picked = new Set(); }
@@ -179,7 +184,7 @@
   }
 </script>
 
-<!-- icons: view_column error -->
+<!-- icons: view_column error play_arrow pause -->
 <div class="tbar">
   <span class="small muted grow" role="status">{rows ? tn(view.length, '{n} song', '{n} songs') : ''}{pending ? ' · ' + t('reading {n} more albums…', { n: fmtNum(pending) }) : ''}</span>
   <span class="small muted hint">{t('Arrows to move, Enter to edit a cell')}</span>
@@ -204,6 +209,7 @@
     aria-activedescendant="tc-{active.r}-{active.c}" bind:this={box} bind:clientHeight={height} onscroll={() => (top = box.scrollTop)} onkeydown={key}>
     <div class="row-g head" role="row" style:grid-template-columns={template}>
       <span role="columnheader" class="pk"><input type="checkbox" checked={allPicked} indeterminate={chosen.length > 0 && !allPicked} onchange={pickAll} aria-label={t('Select all')} /></span>
+      <span role="columnheader"><span class="sr">{t('Play')}</span></span>
       {#each shown as col (col.id)}
         <span role="columnheader" aria-sort={sort[0] === col.id ? (sort[1] > 0 ? 'ascending' : 'descending') : undefined} class={{right: col.right}}>
           <button type="button" onclick={() => sortBy(col.id)}>{col.label}{sort[0] === col.id ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</button>
@@ -218,6 +224,8 @@
             style:grid-template-columns={template} style:height="{rowH}px">
             <span role="gridcell" class="pk"><input type="checkbox" tabindex="-1" checked={picked.has(r.file)} aria-label={t('Select {name}', { name: r.title || r.file })}
               onclick={(e) => { pick(n, { ctrl: true, shift: e.shiftKey }); at = { r: n, c: active.c }; }} /></span>
+            <span role="gridcell" class="pk"><button type="button" tabindex="-1" class={['pl', {on: player.file === r.file}]} aria-label={sounding(r.file) ? t('Pause') : t('Play')}
+              onclick={() => playRow(n)}><Icon name={sounding(r.file) ? 'pause' : 'play_arrow'} size={18} /></button></span>
             {#each shown as col, c (col.id)}
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <span id="tc-{n}-{c}" role="gridcell" tabindex="-1" class={['cell', col.id, {right: col.right, on: active.r === n && active.c === c, changed: changed(r, col), ro: !col.edit}]}
@@ -263,6 +271,8 @@
   .sel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px 6px 16px; border-radius: var(--r-m); background: var(--s-low); }
   .pk { display: flex; align-items: center; justify-content: center; }
   .pk input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+  .pl { border: 0; background: transparent; color: var(--outline); padding: 2px; border-radius: var(--r-full); display: inline-flex; }
+  .pl:hover, .pl.on { color: var(--primary-text); }
   .line.picked { background: var(--primary-c); color: var(--on-primary-c); }
   .line.picked .cell.ro { color: var(--on-primary-c); }
   .space { position: relative; min-width: fit-content; }

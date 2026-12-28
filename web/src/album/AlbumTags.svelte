@@ -1,6 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import { t } from '../lib/i18n.js';
+  import { play, player } from '../lib/player.svelte.js';
   import { app } from '../lib/state.svelte.js';
   import IconButton from '../lib/ui/IconButton.svelte';
   import { fmtLen, LABELS } from '../lib/util.js';
@@ -8,6 +9,8 @@
 
   let { ed, focus = '', onlyrics } = $props();
   const L = LABELS();
+  const songs = $derived(ed.data.tracks.map((x) => ({ file: x.file, title: x.tags.title, artist: x.tags.artist, length: x.length })));
+  const sounding = (file) => player.file === file && player.playing;
   const format = (tr) => [tr.name.split('.').pop().toUpperCase(), tr.bitrate].filter(Boolean).join(' · ');
   const MAIN_ALBUM = ['album', 'albumartist', 'date', 'genre', 'originaldate', 'organization'];
   const MAIN_TRACK = ['tracknumber', 'discnumber', 'title', 'artist'];
@@ -54,9 +57,10 @@
 
 <section class="card tracks">
   <h3 class="sr">{t('Tracks')}</h3>
-  <div class="thead" aria-hidden="true"><span>#</span><span>{t('Disc')}</span><span>{t('Title')}</span><span>{t('Artist')}</span><span>{t('Format')}</span><span class="len">{t('Time')}</span><span>{t('Lyrics')}</span><span></span></div>
+  <div class="thead" aria-hidden="true"><span></span><span>#</span><span>{t('Disc')}</span><span>{t('Title')}</span><span>{t('Artist')}</span><span>{t('Format')}</span><span class="len">{t('Time')}</span><span>{t('Lyrics')}</span><span></span></div>
   {#each ed.data.tracks as tr, i (tr.file)}
-    <div class="trow">
+    <div class={['trow', {now: player.file === tr.file}]}>
+      <span class="pl"><IconButton icon={sounding(tr.file) ? 'pause' : 'play_arrow'} label={sounding(tr.file) ? t('Pause') : t('Play')} size={32} onclick={() => play(songs, i)} /></span>
       <input class={['input', 'num', {changed: ed.trackChanged(i, 'tracknumber')}]} aria-label="#" value={ed.trackVal(i, 'tracknumber')} oninput={(e) => ed.setTrack(i, 'tracknumber', e.currentTarget.value)} readonly={app.cfg.readOnly} />
       <input class={['input', 'num', {changed: ed.trackChanged(i, 'discnumber')}]} aria-label={t('Disc')} value={ed.trackVal(i, 'discnumber')} oninput={(e) => ed.setTrack(i, 'discnumber', e.currentTarget.value)} readonly={app.cfg.readOnly} />
       <div class="ttl" title={tr.name}>
@@ -87,7 +91,7 @@
   .album :global(.grid-fields) { margin-top: 12px; }
   .more { border: 0; background: transparent; color: var(--primary-text); font-weight: 600; height: 40px; font-size: 13px; text-align: left; }
   .tracks { padding: 12px 8px; }
-  .thead, .trow { display: grid; grid-template-columns: 52px 52px minmax(0, 2fr) minmax(0, 1.2fr) 96px 72px 128px 40px; gap: 8px; align-items: center; }
+  .thead, .trow { display: grid; grid-template-columns: 32px 52px 52px minmax(0, 2fr) minmax(0, 1.2fr) 96px 72px 128px 40px; gap: 8px; align-items: center; }
   .thead { padding: 0 8px 4px; font-size: 12px; font-weight: 600; color: var(--outline); text-transform: uppercase; letter-spacing: .06em; }
   .trow { padding: 1px 8px; border-radius: 12px; }
   .trow:hover { background: color-mix(in srgb, var(--on) 3%, transparent); }
@@ -95,6 +99,7 @@
   .trow .input:hover { background: var(--s-high); }
   .trow .input:focus { background: var(--s-highest); }
   .trow > :global(.ib) { height: 34px; }
+  .trow.now { background: var(--s-high); }
   .num { text-align: center; padding: 0 4px !important; }
   .ttl { min-width: 0; display: flex; flex-direction: column; }
   .file { padding: 0 10px; }
@@ -111,9 +116,10 @@
   @media (min-width: 1001px) { .file:not(.warn) { display: none; } }
   @media (max-width: 1000px) {
     .thead { display: none; }
-    .trow { grid-template-columns: 52px minmax(0, 1fr) 40px; grid-template-areas: 'n t m' 'n a m' 'n l m'; row-gap: 2px; background: var(--s); margin-bottom: 8px; padding: 8px; }
-    .trow > :nth-child(1) { grid-area: n; align-self: start; }
-    .trow > :nth-child(2) { display: none; }
+    .trow { grid-template-columns: 52px minmax(0, 1fr) 40px; grid-template-areas: 'n t m' 'p a m' 'p l m'; row-gap: 2px; background: var(--s); margin-bottom: 8px; padding: 8px; }
+    .trow > :nth-child(1) { grid-area: p; justify-self: center; align-self: start; }
+    .trow > :nth-child(2) { grid-area: n; align-self: start; }
+    .trow > :nth-child(3) { display: none; }
     .trow .input { height: 44px; }
     .ttl { grid-area: t; }
     .art { grid-area: a; }

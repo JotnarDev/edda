@@ -11,7 +11,9 @@
   import Icon from '../lib/ui/Icon.svelte';
   import IconButton from '../lib/ui/IconButton.svelte';
   import Logo from '../lib/ui/Logo.svelte';
+  import Player from './Player.svelte';
   import Search from './Search.svelte';
+  import { player } from '../lib/player.svelte.js';
   import Toasts from './Toasts.svelte';
 
   let { children } = $props();
@@ -91,7 +93,7 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="shell">
+<div class={['shell', {playing: player.file}]}>
   <!-- Navigation drawer: fixed on wide screens, modal on phones -->
   {#if app.navOpen}<button class="scrim" aria-label={t('Close menu')} onclick={() => (app.navOpen = false)}></button>{/if}
   <nav class={['drawer', {open: app.navOpen}]} aria-label={t('Main')}>
@@ -148,11 +150,15 @@
       <span class="pill"><Icon name="menu" /></span><span>{t('More')}</span>
     </button>
   </nav>
+  <Player />
   <Toasts />
 </div>
 
 <style>
   .shell { min-height: 100vh; display: flex; --nav-offset: var(--nav-w); }
+  .shell.playing { --player-h: 64px; }
+  .shell.playing main { padding-bottom: var(--player-h); }
+  .shell.playing .drawer { padding-bottom: 16px; }
   .drawer { position: fixed; inset: 0 auto 0 0; width: var(--nav-w); display: flex; flex-direction: column; gap: 8px; padding: 20px 12px 16px;
     background: var(--bg); z-index: 50; }
   .brand { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; margin-bottom: 12px; }
