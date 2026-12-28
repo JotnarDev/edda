@@ -9,6 +9,7 @@
   import { href, isDirty, route } from '../lib/router.svelte.js';
   import { app, fail, loadAlbums, loadDash, toast, undo } from '../lib/state.svelte.js';
   import Icon from '../lib/ui/Icon.svelte';
+  import Button from '../lib/ui/Button.svelte';
   import IconButton from '../lib/ui/IconButton.svelte';
   import Logo from '../lib/ui/Logo.svelte';
   import Player from './Player.svelte';
@@ -131,8 +132,12 @@
       <span class="grow"></span>
       <IconButton icon="search" label={t('Search')} class="only-phone" onclick={() => (searching = true)} />
       {#if app.cfg.readOnly}<span class="ro" title={t('Edda is in read-only mode')}><Icon name="lock" size={16} />{t('Read-only')}</span>{/if}
-      <IconButton icon="refresh" label={t('Rescan the library')} onclick={rescan} />
-      <IconButton icon="wand_stars" label={t("Fill in automatically")} onclick={() => (app.autofillOpen = true)} />
+      <IconButton icon="refresh" class="only-phone" label={t('Rescan the library')} onclick={rescan} />
+      <IconButton icon="wand_stars" class="only-phone" label={t("Fill in automatically")} onclick={() => (app.autofillOpen = true)} />
+      <span class="wide">
+        <Button variant="neutral" icon="refresh" title={t('Rescan the library')} onclick={rescan}><span class="lbl">{t('Rescan')}</span></Button>
+        <Button variant="tonal" icon="wand_stars" onclick={() => (app.autofillOpen = true)}>{t('Fill in automatically')}</Button>
+      </span>
       {#if app.me.auth === 'password'}<IconButton icon="logout" label={t('Log out')} onclick={logout} />{/if}
     </header>
     <main>{@render children?.()}</main>
@@ -186,6 +191,8 @@
     background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); }
   .search-wrap { flex: 1 1 560px; max-width: 560px; display: flex; align-items: center; gap: 4px; min-width: 0; }
   .ro { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--warn-c); color: var(--warn); font-size: 13px; font-weight: 600; }
+  .wide { display: flex; gap: 8px; }
+  @media (max-width: 1100px) { .lbl { display: none; } }
   main { flex: 1; min-width: 0; }
   .top :global(.only-phone), .phone-logo { display: none; }
   .bottom, .scrim { display: none; }
@@ -223,6 +230,7 @@
     .top { height: 64px; padding: env(safe-area-inset-top) 8px 0; gap: 4px; }
     .top :global(.only-phone) { display: inline-flex; }
     .phone-logo { display: flex; align-items: center; color: var(--on); padding: 0 4px; }
+    .wide { display: none; }
     .search-wrap { display: none; }
     .search-wrap.show { display: flex; position: absolute; inset: env(safe-area-inset-top) 8px 0 4px; max-width: none; background: var(--bg); z-index: 2; }
     .ro { display: none; }
