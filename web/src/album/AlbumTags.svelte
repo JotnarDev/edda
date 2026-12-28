@@ -80,7 +80,7 @@
   .more { border: 0; background: transparent; color: var(--primary-text); font-weight: 600; padding: 16px 0 8px; font-size: 14px; }
   .tracks { padding: 20px 16px; }
   .tracks .card-head { padding: 0 8px; }
-  .thead, .trow { display: grid; grid-template-columns: 64px 64px minmax(0, 2fr) minmax(0, 1.2fr) 52px 128px 40px; gap: 8px; align-items: center; }
+  .thead, .trow { display: grid; grid-template-columns: 64px 64px minmax(0, 2fr) minmax(0, 1.2fr) 72px 128px 40px; gap: 8px; align-items: center; }
   .thead { padding: 0 8px 8px; font-size: 12px; font-weight: 600; color: var(--outline); text-transform: uppercase; letter-spacing: .06em; }
   .trow { padding: 6px 8px; border-radius: 18px; }
   .trow:hover { background: color-mix(in srgb, var(--on) 3%, transparent); }
