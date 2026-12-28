@@ -57,13 +57,18 @@ Fetch them from LRCLIB, or synchronize them yourself by tapping each line while 
 
 <img src="docs/screenshots/en-sync.webp" alt="Lyrics that follow the song" width="800">
 
+### Thousands of albums, one table
+
+One row per song. Sort, filter by format, quality, year, genre or composer, select many and edit them at once. You
+review every change before it is written. Press `?` for the keyboard shortcuts.
+
 ### Undo anything, even weeks later
 
 Tags, covers, lyrics, renames: the history keeps what was there before.
 
 <img src="docs/screenshots/en-history.webp" alt="Undo anything, even weeks later" width="800">
 
-Also: batch edits with a diff, genres cleanup, discographies with what you are missing, duplicates, ReplayGain,
+Also: batch edits with a diff, genres cleanup, discographies with what you are missing, duplicates, a check for broken files, ReplayGain,
 Navidrome playlists, MP3 · FLAC · M4A · Ogg · Opus · WAV · AIFF · DSF · WavPack · APE · WMA, made for the desktop, English and Spanish.
 
 <sub>Album covers in the pictures belong to their owners and are shown only to illustrate how Edda works.</sub>

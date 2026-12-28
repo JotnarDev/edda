@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-28)
+
+### Faster to work with a big library
+
+- Table view with one row per song: choose and sort the columns, edit in the cell, and review every change before it is written.
+- Select songs with Ctrl, Shift or the keyboard and edit them all at once.
+- Filters by format, quality, year, genre and composer that combine and can be saved.
+- Play songs from the table or the album; the player stays while you move around.
+- Compact mode, visible text on the top-bar buttons, and `?` lists the keyboard shortcuts.
+- Cover marks have an icon and a legend, not only a colour.
+- The menu is grouped (Explore, Tidy up, Control), phones get a bottom bar, and New arrivals moved under To review.
+- History groups the changes by album and action, shows before and after, and undoes a whole group.
+- The album page shows the songs without scrolling.
+
+### Tags, files and safety
 
 - The health score counts what you choose; by default only the albums, and lyrics need not be synchronized.
 - Skald is a module of its own: with `EDDA_SKALD` off, the albums' "About" facts no longer run either.
