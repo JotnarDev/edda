@@ -3,6 +3,8 @@
   "Support Edda": "Apoya a Edda",
   "Edda is free. If it helps you, you can invite its developer to a coffee.": "Edda es gratis. Si te sirve, puedes invitar a un café a quien la desarrolla.",
   "Support on Ko-fi": "Apoyar en Ko-fi",
+  "Tag from file names": "Etiquetar desde el nombre",
+  "Reads the folders and file names with a template. Parts in [brackets] may be missing.": "Lee las carpetas y los nombres de archivo con una plantilla. Las partes entre [corchetes] pueden faltar.",
   "Regular expression": "Expresión regular",
   "Copy a field": "Copiar un campo",
   "Into another field, on every track. An empty one erases nothing.": "A otro campo, en todas las pistas. Uno vacío no borra nada.",
@@ -604,6 +606,22 @@
     [
       "^the regular expression takes too long: write it more simply$",
       "la expresión regular tarda demasiado: escríbela más sencilla"
+    ],
+    [
+      "^(\\d+) file name\\(s\\) do not match the template$",
+      "$1 nombre(s) de archivo no siguen la plantilla"
+    ],
+    [
+      "^the template is empty: use fields such as \\{track\\} and \\{title\\}$",
+      "la plantilla está vacía: usa campos como {track} y {title}"
+    ],
+    [
+      "^put some text between two fields, or they cannot be told apart$",
+      "pon algún texto entre dos campos, o no se pueden distinguir"
+    ],
+    [
+      "^the template takes too long to match: write it more simply$",
+      "la plantilla tarda demasiado: escríbela más sencilla"
     ],
     [
       "^(\\d+) file\\(s\\) look read-only$",

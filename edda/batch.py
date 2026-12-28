@@ -1,6 +1,7 @@
 """Batch edit: the same fixes on many albums, shown as a field-by-field diff before anything is written.
 
 Operations, applied in this order to each album:
+  from_name — tags read from the file and folder names with a template (only empty fields unless asked)
   unify   — album fields that differ between tracks (album, album artist, year…) take the most common value
   number  — tracks without a number are numbered after the others, in disc and file order ("3/12")
   set     — {field: value} on every track ("" removes the field)
@@ -18,6 +19,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from .formats import open_file
+from .fromname import compile_template, merge, read
 from .library import ALBUM_FIELDS, FIELDS, track_order
 from .navidrome import rescan_after_save
 from .paths import audio_files, disc_number, rel, safe
@@ -50,7 +52,13 @@ class Copy(BaseModel):
     only_empty: bool = False
 
 
+class FromName(BaseModel):
+    template: str
+    only_empty: bool = True
+
+
 class Ops(BaseModel):
+    from_name: FromName | None = None
     unify: bool = False
     number: bool = False
     set: dict[str, str] = {}
@@ -81,7 +89,12 @@ def check_ops(ops: Ops):
                 raise HTTPException(400, str(e)) from None
     if any(c.mode not in MODES for c in ops.case) or ops.feat not in ("", "artist", "title"):
         raise HTTPException(400, "unknown kind of change")
-    if not (ops.unify or ops.number or ops.set or ops.replace or ops.copy_fields or ops.case or ops.feat):
+    if ops.from_name:
+        try:
+            compile_template(ops.from_name.template)
+        except BadPattern as e:
+            raise HTTPException(400, str(e)) from None
+    if not (ops.from_name or ops.unify or ops.number or ops.set or ops.replace or ops.copy_fields or ops.case or ops.feat):
         raise HTTPException(400, "choose at least one change")
 
 
@@ -121,6 +134,20 @@ def plan_album(path: str, ops: Ops) -> dict:
     tracks = [{"file": rel(f), "name": f.relative_to(folder).as_posix(), "tags": _read(f)} for f in audio_files(folder)]
     tracks.sort(key=track_order)
     new = [dict(t["tags"]) for t in tracks]
+    notes = []
+
+    if ops.from_name:
+        pattern, unread = compile_template(ops.from_name.template), 0
+        for t, tags in zip(tracks, new, strict=True):
+            found = read(pattern, os.path.splitext(t["file"])[0])
+            unread += found is None
+            for k, v in (found or {}).items():
+                if not tags.get(k):
+                    tags[k] = v
+                elif not ops.from_name.only_empty:
+                    tags[k] = merge(tags[k], v, k)
+        if unread:
+            notes.append(f"{unread} file name(s) do not match the template")
 
     if ops.unify and len(tracks) > 1:
         for k in UNIFY:
@@ -180,7 +207,6 @@ def plan_album(path: str, ops: Ops) -> dict:
             if t.get(c.field):
                 _put(t, c.field, change_case(t[c.field], c.field, c.mode))
 
-    notes = []
     if ops.feat:
         owners = {t.get("albumartist", "") for t in new}
         if len(owners) != 1 or "" in owners:  # without it, "A feat. B" would split the album in players

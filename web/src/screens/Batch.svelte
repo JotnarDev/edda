@@ -29,6 +29,9 @@
   let copies = $state([]); // [{ source, target, only_empty }]
   let cases = $state([]); // [{ field, mode }]
   let feat = $state('');
+  let naming = $state(false);
+  let template = $state('{albumartist}/{album}/[{disc}-]{track} - {title}');
+  let onlyEmpty = $state(true);
   let plans = $state(null);
   let busy = $state('');
   let open = $state(new Set());
@@ -37,6 +40,7 @@
   const shown = $derived(q ? pool.filter((a) => `${a.album} ${a.albumartist} ${a.path} ${a.genre}`.toLowerCase().includes(q.toLowerCase())) : pool);
   const chosen = $derived(app.albums.filter((a) => picked.has(a.path)));
   const ops = $derived({
+    from_name: naming && template.trim() ? { template, only_empty: onlyEmpty } : null,
     unify, number,
     set: Object.fromEntries(sets.filter((s) => s.field).map((s) => [s.field, s.value])),
     replace: reps.filter((r) => r.field && r.find).map((r) => ({ field: r.field, find: r.find, to: r.to, whole: r.whole, regex: r.regex })),
@@ -44,7 +48,7 @@
     case: cases.map((c) => ({ field: c.field, mode: c.mode })),
     feat,
   });
-  const anyOp = $derived(unify || number || !!feat || Object.keys(ops.set).length > 0 || ops.replace.length + ops.copy.length + ops.case.length > 0);
+  const anyOp = $derived(!!ops.from_name || unify || number || !!feat || Object.keys(ops.set).length > 0 || ops.replace.length + ops.copy.length + ops.case.length > 0);
   // albums with something to say: left out, or changed only in part
   const notes = $derived((plans || []).filter((p) => p.warning || p.error));
   const changing = $derived((plans || []).filter((p) => p.files.length));
@@ -124,6 +128,17 @@
 
     <section class="card">
       <div class="card-head"><h2>{t('Changes')}</h2></div>
+      <div class="setting col">
+        <div class="row">
+          <div class="d grow"><b>{t('Tag from file names')}</b><span class="small muted">{t('Reads the folders and file names with a template. Parts in [brackets] may be missing.')}</span></div>
+          <Switch bind:checked={naming} label={t('Tag from file names')} />
+        </div>
+        {#if naming}
+          <input class="input" bind:value={template} aria-label={t('Template')} spellcheck="false" />
+          <span class="small muted">{'{albumartist} {artist} {album} {title} {track} {disc} {year} {originalyear} {genre}'}</span>
+          <label class="check small"><input type="checkbox" bind:checked={onlyEmpty} />{t('Only where it is empty')}</label>
+        {/if}
+      </div>
       <div class="setting"><div class="d"><b>{t('Make album tags the same on every track')}</b><span class="small muted">{t('Album, album artist, year… take the value most tracks have.')}</span></div><Switch bind:checked={unify} label={t('Make album tags the same on every track')} /></div>
       <div class="setting"><div class="d"><b>{t('Number tracks without a number')}</b><span class="small muted">{t('In disc and file order, after the numbers already there.')}</span></div><Switch bind:checked={number} label={t('Number tracks without a number')} /></div>
 
