@@ -104,8 +104,9 @@
   @media (min-width: 841px) {
     .album { padding: 10px 12px; }
     .main :global(input) { height: 36px; border-radius: 10px; }
+    .main span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
-  @media (min-width: 1200px) { .main { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)) auto; } }
+  @media (min-width: 1200px) { .main { grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) auto; } }
   /* The file name is in the tooltip and under "More fields"; a line of its own only when something is wrong. */
   @media (min-width: 1001px) { .file:not(.warn) { display: none; } }
   @media (max-width: 1000px) {
