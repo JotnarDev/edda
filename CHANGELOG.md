@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-28)
+
+- MusicBrainz editions can be filtered by vinyl, CD or digital, and more editions of the same title are listed.
+- Fix: on phones the MusicBrainz results no longer run off the screen.
+
 ## 0.2.0 (2026-12-28)
 
 ### Faster to work with a big library

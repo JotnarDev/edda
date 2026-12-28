@@ -2,6 +2,7 @@
 import json
 
 import httpx
+import respx
 
 from conftest import MUSIC
 from edda import autofill
@@ -168,3 +169,15 @@ def test_autofill_fills_facts_and_summary(client, no_network):
     status = client.get("/api/artists/autofill").json()
     assert status["running"] is False and status["done"] == 1
     assert "facts" in status["log"][0] and "no usable logo found" in status["log"][0]
+
+
+@respx.mock
+def test_search_lists_more_editions_of_the_same_title_only(client):
+    near = [{"id": f"n{i}", "title": "Album One", "score": 100 - i} for i in range(15)]
+    more = [{"id": "vinyl", "title": "Album One", "score": 95, "media": [{"format": '12" Vinyl'}]},
+            {"id": "unrelated", "title": "Something else", "score": 40}]
+    respx.get(url__startswith="https://musicbrainz.org/ws/2/release").respond(json={"releases": near + more})
+    found = {r["id"] for r in client.get("/api/mb/search", params={"album": "Album One"}).json()}
+    assert "vinyl" in found and "unrelated" not in found and len(found) == 16
+    closest = client.get("/api/mb/search", params={"album": "Album One", "editions": False}).json()
+    assert len(closest) == 15 and "vinyl" not in {r["id"] for r in closest}

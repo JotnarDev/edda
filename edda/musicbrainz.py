@@ -70,12 +70,12 @@ def genre_name(name: str, every_word: bool = True) -> str:
 
 
 @router.get("/api/mb/search")
-def mb_search(artist: str = "", album: str = "", tracks: int = 0, year: str = ""):
+def mb_search(artist: str = "", album: str = "", tracks: int = 0, year: str = "", editions: bool = True):
     def esc(s):
         return s.replace('"', "")
     def query(title):
         q = f'release:"{esc(title)}"' + (f' AND artist:"{esc(artist)}"' if artist else "")
-        return mb_get("release", {"query": q, "limit": 15})
+        return mb_get("release", {"query": q, "limit": 100})
     data = query(album)
     # Store/streaming names add edition notes MusicBrainz keeps out of the title:
     # "Human (Deluxe Version)", "Leprosy [Remastered]", "Symbolic - 2008 Remaster"...
@@ -86,9 +86,13 @@ def mb_search(artist: str = "", album: str = "", tracks: int = 0, year: str = ""
     if not data.get("releases") and (base or album):  # last try: fuzzy words, survives typos
         words = re.findall(r"\w+", base or album)
         q = "release:(" + " ".join(w + "~" for w in words) + ")" + (f' AND artist:"{esc(artist)}"' if artist else "")
-        data = mb_get("release", {"query": q, "limit": 15})
+        data = mb_get("release", {"query": q, "limit": 100})
     out = []
-    for r in data.get("releases", []):
+    # The 15 closest, and beyond them only other editions of the same title, so vinyl, CD and digital all show up
+    # without unrelated albums that happen to have the same number of tracks.
+    found = data.get("releases", [])
+    # editions=False: only the 15 closest, for whoever picks one without asking.
+    for r in found[:15] + [r for r in found[15:] if editions and r.get("score", 0) >= 90]:
         n = sum(m.get("track-count", 0) for m in r.get("media", []))
         out.append({
             "id": r["id"], "title": r.get("title"), "artist": credit(r.get("artist-credit")),
