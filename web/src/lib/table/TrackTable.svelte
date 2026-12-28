@@ -1,5 +1,6 @@
 <script module>
   let cache = null; // the rows of the last visit: the table shows at once and refreshes behind
+  let lastFilter = null;
 </script>
 
 <script>
@@ -15,7 +16,8 @@
   import SaveBar from '../ui/SaveBar.svelte';
   import { columns, layout, resetLayout, saveLayout } from './columns.js';
   import ColumnsDialog from './ColumnsDialog.svelte';
-  import { problemsOf, saveBodies, select, sortRows, toRows } from './data.js';
+  import { applyFilter, EMPTY_FILTER, problemsOf, saveBodies, select, sortRows, toRows } from './data.js';
+  import Filters from './Filters.svelte';
   import EditSelectedDialog from './EditSelectedDialog.svelte';
   import PreviewDialog from './PreviewDialog.svelte';
 
@@ -30,7 +32,11 @@
   let rows = $state.raw(cache);
   let pending = $state(0);
   let sort = $state.raw(JSON.parse(localStorage.getItem('tableSort') || '["folder",1]'));
-  const view = $derived(rows ? sortRows(rows, sort[0], sort[1]) : []);
+  let filter = $state.raw(lastFilter || EMPTY_FILTER());
+  $effect(() => { lastFilter = filter; });
+  // sorted once; typing in a filter only filters, which is what has to be quick
+  const sorted = $derived(rows ? sortRows(rows, sort[0], sort[1]) : []);
+  const view = $derived(applyFilter(sorted, filter));
   const byFile = $derived(new Map((rows || []).map((r) => [r.file, r])));
   function sortBy(id) {
     sort = [id, sort[0] === id ? -sort[1] : 1];
@@ -185,6 +191,8 @@
 </script>
 
 <!-- icons: view_column error play_arrow pause -->
+{#if rows}<Filters {rows} bind:filter />{/if}
+
 <div class="tbar">
   <span class="small muted grow" role="status">{rows ? tn(view.length, '{n} song', '{n} songs') : ''}{pending ? ' · ' + t('reading {n} more albums…', { n: fmtNum(pending) }) : ''}</span>
   <span class="small muted hint">{t('Arrows to move, Enter to edit a cell')}</span>
@@ -258,7 +266,7 @@
 
 <style>
   .tbar { display: flex; align-items: center; gap: 12px; margin-bottom: -8px; }
-  .tt { overflow: auto; height: calc(100vh - var(--top-h) - var(--table-above, 230px) - var(--player-h, 0px)); min-height: 320px; background: var(--s-low); border-radius: var(--r-l);
+  .tt { overflow: auto; height: calc(100vh - var(--top-h) - var(--table-above, 280px) - var(--player-h, 0px)); min-height: 320px; background: var(--s-low); border-radius: var(--r-l);
     font-size: 14px; overscroll-behavior: contain; }
   .tt:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .tt.compact { font-size: 13px; }
@@ -288,5 +296,5 @@
   .line:hover .open, .cell.on .open { opacity: 1; }
   .warnic { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-size: 12px; font-weight: 700; }
   .okic { color: var(--ok); display: inline-flex; }
-  @media (max-width: 840px) { .hint { display: none; } .tt { height: calc(100dvh - 300px - var(--player-h, 0px)); } .open { opacity: 1; } }
+  @media (max-width: 840px) { .hint { display: none; } .tt { height: calc(100dvh - 390px - var(--player-h, 0px)); } .open { opacity: 1; } }
 </style>
