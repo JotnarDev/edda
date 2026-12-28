@@ -14,7 +14,8 @@
   import SaveBar from '../ui/SaveBar.svelte';
   import { columns, layout, resetLayout, saveLayout } from './columns.js';
   import ColumnsDialog from './ColumnsDialog.svelte';
-  import { problemsOf, saveBodies, sortRows, toRows } from './data.js';
+  import { problemsOf, saveBodies, select, sortRows, toRows } from './data.js';
+  import EditSelectedDialog from './EditSelectedDialog.svelte';
   import PreviewDialog from './PreviewDialog.svelte';
 
   let { compact = false } = $props();
@@ -22,7 +23,7 @@
   const all = columns();
   let list = $state.raw(layout(all));
   const shown = $derived(list.filter((c) => c.on).map((c) => all.find((a) => a.id === c.id)));
-  const template = $derived(shown.map((c) => c.width).join(' '));
+  const template = $derived(['32px', ...shown.map((c) => c.width)].join(' '));
   let choosing = $state(false);
 
   let rows = $state.raw(cache);
@@ -72,6 +73,20 @@
     edits = out;
   }
 
+  // ---------------- selection: Ctrl adds, Shift selects a range, Space with the keyboard
+  let picked = $state.raw(new Set()); // files
+  let anchor = null;
+  const keys = $derived(view.map((r) => r.file));
+  // what a filter hides does not count: nothing that is out of sight gets edited
+  const chosen = $derived(picked.size ? keys.filter((k) => picked.has(k)) : []);
+  const allPicked = $derived(view.length > 0 && chosen.length === view.length);
+  function pick(n, mods) {
+    picked = select(picked, keys, anchor, n, mods);
+    if (!mods.shift) anchor = keys[n];
+  }
+  const pickAll = () => (picked = allPicked ? new Set() : new Set(keys));
+  let bulk = $state(false);
+
   // ---------------- only the rows in sight exist in the page
   const rowH = $derived(compact ? 27 : 36);
   const HEAD = 34;
@@ -120,8 +135,16 @@
       PageUp: [active.r - page, active.c], PageDown: [active.r + page, active.c],
       Home: e.ctrlKey ? [0, active.c] : [active.r, 0], End: e.ctrlKey ? [view.length - 1, active.c] : [active.r, shown.length - 1],
     }[e.key];
-    if (to) { e.preventDefault(); move(...to); }
+    if (to) {
+      e.preventDefault();
+      if (e.shiftKey) anchor ??= keys[active.r];
+      move(...to);
+      if (e.shiftKey) pick(at.r, { shift: true }); else anchor = null;
+    }
     else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); edit(); }
+    else if (e.key === ' ') { e.preventDefault(); pick(active.r, { ctrl: true }); }
+    else if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); picked = new Set(keys); }
+    else if (e.key === 'Escape' && picked.size) { e.preventDefault(); picked = new Set(); }
   }
 
   // ---------------- writing, only from the review dialog
@@ -163,6 +186,14 @@
   <Button variant="neutral" size="s" icon="view_column" onclick={() => (choosing = true)}>{t('Columns')}</Button>
 </div>
 
+{#if chosen.length}
+  <div class="sel" role="region" aria-label={t('Selection')}>
+    <b class="grow" role="status">{tn(chosen.length, '{n} song selected', '{n} songs selected')}</b>
+    <Button variant="neutral" size="s" icon="edit_note" disabled={app.cfg.readOnly} onclick={() => (bulk = true)}>{t('Edit selected')}</Button>
+    <Button variant="text" size="s" onclick={() => (picked = new Set())}>{t('Clear selection')}</Button>
+  </div>
+{/if}
+
 {#if rows === null}
   <div class="skeleton" style="height:420px"></div>
 {:else if !view.length}
@@ -172,6 +203,7 @@
   <div class={['tt', {compact}]} role="grid" tabindex="0" aria-label={t('Songs')} aria-rowcount={view.length + 1} aria-multiselectable="true"
     aria-activedescendant="tc-{active.r}-{active.c}" bind:this={box} bind:clientHeight={height} onscroll={() => (top = box.scrollTop)} onkeydown={key}>
     <div class="row-g head" role="row" style:grid-template-columns={template}>
+      <span role="columnheader" class="pk"><input type="checkbox" checked={allPicked} indeterminate={chosen.length > 0 && !allPicked} onchange={pickAll} aria-label={t('Select all')} /></span>
       {#each shown as col (col.id)}
         <span role="columnheader" aria-sort={sort[0] === col.id ? (sort[1] > 0 ? 'ascending' : 'descending') : undefined} class={{right: col.right}}>
           <button type="button" onclick={() => sortBy(col.id)}>{col.label}{sort[0] === col.id ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</button>
@@ -182,12 +214,15 @@
       <div style:transform="translateY({first * rowH}px)">
         {#each slice as r, i (r.file)}
           {const n = $derived(first + i)}
-          <div class={['row-g', 'line', {odd: n % 2}]} role="row" aria-rowindex={n + 2} style:grid-template-columns={template} style:height="{rowH}px">
+          <div class={['row-g', 'line', {odd: n % 2, picked: picked.has(r.file)}]} role="row" aria-rowindex={n + 2} aria-selected={picked.has(r.file)}
+            style:grid-template-columns={template} style:height="{rowH}px">
+            <span role="gridcell" class="pk"><input type="checkbox" tabindex="-1" checked={picked.has(r.file)} aria-label={t('Select {name}', { name: r.title || r.file })}
+              onclick={(e) => { pick(n, { ctrl: true, shift: e.shiftKey }); at = { r: n, c: active.c }; }} /></span>
             {#each shown as col, c (col.id)}
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <span id="tc-{n}-{c}" role="gridcell" tabindex="-1" class={['cell', col.id, {right: col.right, on: active.r === n && active.c === c, changed: changed(r, col), ro: !col.edit}]}
                 title={col.id === 'format' ? r.file : String(value(r, col))}
-                onclick={() => { if (!editing) { at = { r: n, c }; box.focus(); } }} ondblclick={() => edit(n, c)}>
+                onclick={(e) => { if (editing) return; at = { r: n, c }; box.focus(); if (e.ctrlKey || e.metaKey || e.shiftKey) pick(n, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }); else anchor = r.file; }} ondblclick={() => edit(n, c)}>
                 {#if editing && editing.r === n && editing.c === c}
                   <input class="in" bind:value={editing.text} {@attach focusAll} onkeydown={editorKey} onblur={() => commit()} aria-label={col.label} />
                 {:else if col.id === 'status'}
@@ -208,6 +243,7 @@
 {/if}
 
 <ColumnsDialog bind:open={choosing} {all} {list} onchange={(l) => { list = l; saveLayout(l); }} onreset={() => { resetLayout(); list = layout(all); }} />
+<EditSelectedDialog bind:open={bulk} count={chosen.length} fields={all.filter((c) => c.edit)} onadd={(tag, v) => setCells(chosen, tag, v)} />
 <PreviewDialog bind:open={reviewing} {edits} {byFile} busy={writing} onconfirm={write} />
 <SaveBar show={edits.size > 0 && !reviewing} saveLabel={t('Review before and after…')} onsave={() => (reviewing = true)} ondiscard={() => (edits = new Map())}
   text={`${tn(nValues, '{n} change', '{n} changes')} · ${tn(edits.size, '{n} file', '{n} files')} · ${t('nothing written yet')}`} />
@@ -224,9 +260,15 @@
     text-transform: uppercase; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .head button:hover { color: var(--on); }
   .right { text-align: right; justify-content: flex-end; }
+  .sel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px 6px 16px; border-radius: var(--r-m); background: var(--s-low); }
+  .pk { display: flex; align-items: center; justify-content: center; }
+  .pk input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+  .line.picked { background: var(--primary-c); color: var(--on-primary-c); }
+  .line.picked .cell.ro { color: var(--on-primary-c); }
   .space { position: relative; min-width: fit-content; }
   .line { align-items: stretch; }
   .line.odd { background: var(--s); }
+  .line { user-select: none; }
   .cell { display: flex; align-items: center; gap: 4px; padding: 0 6px; min-width: 0; white-space: nowrap; border-radius: 6px; }
   .cell.ro { color: var(--on-var); font-variant-numeric: tabular-nums; }
   .cell.changed { box-shadow: inset 0 0 0 1px var(--primary); background: var(--select); }
