@@ -206,6 +206,11 @@
     .drawer { transform: translateX(-105%); transition: transform .3s var(--ease); width: min(320px, 86vw); background: var(--s-low);
       border-radius: 0 28px 28px 0; box-shadow: var(--shadow); padding-top: max(20px, env(safe-area-inset-top)); }
     .drawer.open { transform: none; }
+    /* lower rows, so that the whole menu, Settings included, shows on a phone */
+    .drawer .nav { height: 44px; }
+    .drawer .brand { margin-bottom: 0; }
+    .drawer .glabel { padding-top: 8px; }
+    .drawer .foot { padding-top: 0; }
     .scrim { display: block; position: fixed; inset: 0; z-index: 45; background: var(--scrim); border: 0; animation: fade .2s; }
     @keyframes fade { from { opacity: 0; } }
     .main-col { margin-left: 0; }
