@@ -16,7 +16,6 @@
 
   let { children } = $props();
   let searching = $state(false); // phone: the search field replaces the top bar
-  let navStatus = $state(null);
 
   const reviewCount = $derived.by(() => {
     const s = skipped();
@@ -41,11 +40,6 @@
   const BOTTOM = ['home', 'library', 'review', 'artists'];
   const isOn = (n) => route.name === n.id || n.match?.includes(route.name);
 
-  // checked again when Navidrome is connected or changed in Settings
-  $effect(() => {
-    navStatus = null;
-    if (app.cfg.navidrome) api('/api/navidrome/status').then((s) => (navStatus = s)).catch(() => (navStatus = { error: true }));
-  });
   onMount(() => {
     loadAlbums().catch(() => {});
     loadDash().catch(() => {});
@@ -109,21 +103,6 @@
       {/each}
     </div>
     <div class="foot">
-      <div class="apps">
-        <div class="label">{t('Connected apps')}</div>
-        <a class="app" href={href('settings', { s: 'apps' })}>
-          <span class="tile neutral"><Icon name="dns" size={20} /></span>
-          <span class="grow"><b>Navidrome</b>
-            <span class={['tiny', {okc: navStatus?.connected, err: navStatus?.error}]}>
-              {!app.cfg.navidrome ? t('Not connected') : navStatus?.connected ? t('Connected') : navStatus?.error ? t('Not answering') : t('Checking…')}</span></span>
-        </a>
-        {#if app.cfg.skald}
-          <a class="app" href={href('settings', { s: 'apps' })}>
-            <span class="tile skald"><Icon name="play_arrow" fill size={20} /></span>
-            <span class="grow"><b>Skald</b><span class="tiny okc">{t('Sharing artist info')}</span></span>
-          </a>
-        {/if}
-      </div>
       <div class="last">
         <a class={['nav', {on: route.name === 'settings'}]} href={href('settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>
           <Icon name="settings" fill={route.name === 'settings'} /><span class="grow">{t('Settings')}</span>
@@ -186,15 +165,6 @@
   .foot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
   .last { display: flex; align-items: center; gap: 4px; }
   .last .nav { flex: 1; min-width: 0; }
-  .apps { background: var(--s-low); border-radius: 24px; padding: 14px 10px 8px; display: flex; flex-direction: column; gap: 2px; }
-  .apps .label { padding: 0 8px 6px; }
-  .app { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 16px; color: var(--on); text-decoration: none; }
-  .app:hover { background: color-mix(in srgb, var(--on) 6%, transparent); text-decoration: none; }
-  .app b { display: block; font-size: 14px; font-weight: 600; }
-  .app .tiny { color: var(--on-var); }
-  .tile { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
-  .tile.neutral { background: var(--s-high); color: var(--on); }
-  .tile.skald { background: var(--skald-c); color: var(--on-skald-c); }
 
   .main-col { flex: 1; min-width: 0; margin-left: var(--nav-w); display: flex; flex-direction: column; }
   .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: var(--top-h); padding: 0 24px 0 32px;
@@ -220,7 +190,6 @@
     .drawer { transform: translateX(-105%); transition: transform .3s var(--ease); width: min(320px, 86vw); background: var(--s-low);
       border-radius: 0 28px 28px 0; box-shadow: var(--shadow); padding-top: max(20px, env(safe-area-inset-top)); }
     .drawer.open { transform: none; }
-    .drawer .apps { background: var(--s); }
     .scrim { display: block; position: fixed; inset: 0; z-index: 45; background: var(--scrim); border: 0; animation: fade .2s; }
     @keyframes fade { from { opacity: 0; } }
     .main-col { margin-left: 0; }
