@@ -2,7 +2,7 @@
 import unicodedata
 
 
-def fold(text: str) -> str:
+def fold(text: str, ampersand: str = "and") -> str:
     """Case, punctuation and the accents of Latin and Greek letters aside; every script is kept. Elsewhere a mark
     makes a different letter (が/か, й/и), so it stays. A name of punctuation alone ("!!!") stands for itself."""
     out, plain = [], False
@@ -12,6 +12,6 @@ def fold(text: str) -> str:
         elif plain:
             continue
         out.append(c)
-    s = unicodedata.normalize("NFC", "".join(out)).replace("&", "and")
+    s = unicodedata.normalize("NFC", "".join(out)).replace("&", ampersand)
     kept = "".join(c for c in s if c.isalnum() or unicodedata.category(c).startswith("M"))
     return kept or "".join(s.split())
