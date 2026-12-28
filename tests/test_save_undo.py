@@ -31,7 +31,7 @@ def test_save_writes_tags_and_logs_previous_values(client):
     assert t["genre"] == ["Rock", "Metal"]  # ";" splits genre and artist into several values
     (entry,) = history_lines()
     assert entry["id"] == res["history_id"]
-    assert entry["files"] == [{"file": MP3_1, "before": {"title": "First", "genre": "Rock"}, "had_cover": None}]
+    assert entry["files"] == [{"file": MP3_1, "before": {"title": ["First"], "genre": ["Rock"]}, "had_cover": None}]
 
 
 def test_empty_value_removes_the_tag(client):

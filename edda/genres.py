@@ -326,7 +326,7 @@ def rename(req: GenreRename):
                         continue
                     m.tags["genre"] = new
                     m.save()
-                    entry["files"].append({"file": str(f.relative_to(config.MUSIC)), "before": {"genre": "; ".join(old)}})
+                    entry["files"].append({"file": str(f.relative_to(config.MUSIC)), "before": {"genre": old}})
                     written += 1
                 except Exception as e:
                     errors.append(f"{f.name}: {e}")

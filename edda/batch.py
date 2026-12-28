@@ -18,14 +18,13 @@ from pydantic import BaseModel
 from .library import ALBUM_FIELDS, FIELDS, track_order
 from .navidrome import rescan_after_save
 from .paths import audio_files, rel, safe
+from .tags import MULTI
 from .writing import SaveRequest, TrackChange, write_album
 
 router = APIRouter()
 
 UNIFY = ["album", "albumartist", "date", "genre", "compilation", "albumartistsort", "musicbrainz_albumid",
          "musicbrainz_albumartistid", "musicbrainz_releasegroupid"]
-MULTI = ("genre", "artist")  # ";" separates several values, as in the editor
-
 
 class Replace(BaseModel):
     field: str

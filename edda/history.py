@@ -5,6 +5,7 @@ import shutil
 import mutagen
 from fastapi import APIRouter, HTTPException
 
+from . import tags as tagio
 from .config import COVERS_BAK
 from .covers import remove_cover, write_cover
 from .duplicates import restore
@@ -98,11 +99,7 @@ def undo(hid: str):
         for fe in e["files"]:
             f = safe(fe["file"])
             m = mutagen.File(f, easy=True)
-            for k, v in fe["before"].items():
-                if v:
-                    m.tags[k] = [x.strip() for x in v.split(";")] if k in ("genre", "artist") else v
-                elif k in m.tags:
-                    del m.tags[k]
+            tagio.restore(m, fe["before"])
             m.save()
             bak = COVERS_BAK / hid / (f.name + ".img")
             if e.get("cover") and bak.exists():

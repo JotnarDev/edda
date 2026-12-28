@@ -8,6 +8,7 @@ import mutagen
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from . import tags as tagio
 from .config import COVERS_BAK
 from .covers import fetch_image, folder_images, has_cover, normalize_image, write_cover
 from .library import FIELDS, refresh_album_in_index
@@ -73,14 +74,13 @@ def write_album(req: SaveRequest) -> dict:
                 for k, v in ch.tags.items():
                     if k not in FIELDS:
                         continue
-                    old = m.tags.get(k)
-                    before[k] = "; ".join(old) if old else ""
-                    v = (v or "").strip()
-                    if v:
-                        m.tags[k] = [x.strip() for x in v.split(";")] if k in ("genre", "artist") else v
-                    elif k in m.tags:
-                        del m.tags[k]
-                m.save()
+                    old = tagio.values(m, k)
+                    if (v or "").strip() == tagio.join(old):
+                        continue  # untouched: rewriting it could split or join what is there
+                    before[k] = old
+                    tagio.put(m, k, tagio.split(k, v))
+                if before:
+                    m.save()
                 # Logged as soon as the tags are on disk: if the cover fails, they can still be undone.
                 done = {"file": ch.file, "before": before, "had_cover": None}
                 entry["files"].append(done)
