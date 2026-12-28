@@ -2,7 +2,6 @@
 
 <p align="center">
   <a href="https://github.com/JotnarDev/edda/releases"><img alt="Última versión" src="https://img.shields.io/github/v/tag/JotnarDev/edda?label=version&color=1A73E8"></a>
-  <a href="https://github.com/JotnarDev/edda/pkgs/container/edda"><img alt="Descargas" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/JotnarDev/edda/badges/downloads.json"></a>
   <a href="https://jotnardev.github.io/edda/es/"><img alt="Página web" src="https://img.shields.io/badge/P%C3%A1gina%20web-jotnardev.github.io-5C1D1A"></a>
   <a href="https://github.com/JotnarDev/edda/stargazers"><img alt="Estrellas" src="https://img.shields.io/github/stars/JotnarDev/edda?color=FFC21A"></a>
   <a href="https://github.com/JotnarDev/edda/issues"><img alt="Incidencias" src="https://img.shields.io/github/issues/JotnarDev/edda"></a>
