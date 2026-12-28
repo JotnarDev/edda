@@ -129,8 +129,8 @@
     <section class="card">
       <div class="card-head"><h2>{t('Changes')}</h2></div>
       <div class="setting col">
-        <div class="row">
-          <div class="d grow"><b>{t('Tag from file names')}</b><span class="small muted">{t('Reads the folders and file names with a template. Parts in [brackets] may be missing.')}</span></div>
+        <div class="head">
+          <div class="d"><b>{t('Tag from file names')}</b><span class="small muted">{t('Reads the folders and file names with a template. Parts in [brackets] may be missing.')}</span></div>
           <Switch bind:checked={naming} label={t('Tag from file names')} />
         </div>
         {#if naming}
@@ -275,6 +275,8 @@
   .setting.col { flex-direction: column; align-items: stretch; }
   .setting.col .d { flex: none; }
   .setting.col > :global(.btn) { align-self: flex-start; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .setting.col .head .d { flex: 1 1 0; min-width: 0; }
   .op { display: flex; align-items: center; gap: 8px; }
   .op.wrap { flex-wrap: wrap; }
   .op select { flex: 0 0 170px; width: 170px; }
