@@ -179,3 +179,5 @@ def test_search_lists_more_editions_of_the_same_title_only(client):
     respx.get(url__startswith="https://musicbrainz.org/ws/2/release").respond(json={"releases": near + more})
     found = {r["id"] for r in client.get("/api/mb/search", params={"album": "Album One"}).json()}
     assert "vinyl" in found and "unrelated" not in found and len(found) == 16
+    closest = client.get("/api/mb/search", params={"album": "Album One", "editions": False}).json()
+    assert len(closest) == 15 and "vinyl" not in {r["id"] for r in closest}

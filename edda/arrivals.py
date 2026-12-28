@@ -117,7 +117,7 @@ def match_release(path: str, tracks: list[dict]) -> tuple[dict | None, str]:
     album, year = t0.get("album", ""), t0.get("date", "")[:4]
     if not (artist and album):
         return None, "no album or artist tag to search with"
-    cands = [c for c in mb_search(artist, album, len(tracks), year) if c["same_count"]]
+    cands = [c for c in mb_search(artist, album, len(tracks), year, editions=False) if c["same_count"]]
     sure = [c for c in cands if c["score"] >= 90 and _sim(c["title"], album) >= 0.85 and _sim(c["artist"], artist) >= 0.8]
     if not sure:
         return None, "no release with the same title, artist and number of tracks"

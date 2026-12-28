@@ -70,7 +70,7 @@ def genre_name(name: str, every_word: bool = True) -> str:
 
 
 @router.get("/api/mb/search")
-def mb_search(artist: str = "", album: str = "", tracks: int = 0, year: str = ""):
+def mb_search(artist: str = "", album: str = "", tracks: int = 0, year: str = "", editions: bool = True):
     def esc(s):
         return s.replace('"', "")
     def query(title):
@@ -91,7 +91,8 @@ def mb_search(artist: str = "", album: str = "", tracks: int = 0, year: str = ""
     # The 15 closest, and beyond them only other editions of the same title, so vinyl, CD and digital all show up
     # without unrelated albums that happen to have the same number of tracks.
     found = data.get("releases", [])
-    for r in found[:15] + [r for r in found[15:] if r.get("score", 0) >= 90]:
+    # editions=False: only the 15 closest, for whoever picks one without asking.
+    for r in found[:15] + [r for r in found[15:] if editions and r.get("score", 0) >= 90]:
         n = sum(m.get("track-count", 0) for m in r.get("media", []))
         out.append({
             "id": r["id"], "title": r.get("title"), "artist": credit(r.get("artist-credit")),
