@@ -34,6 +34,7 @@
     { id: 'batch', icon: 'edit_note', label: t('Batch edit') },
     { id: 'organize', icon: 'drive_file_move', label: t('Organize') },
     { id: 'duplicates', icon: 'file_copy', label: t('Duplicates') },
+    { id: 'check', icon: 'health_and_safety', label: t('File check') },
     { id: 'history', icon: 'history', label: t('History') },
   ]);
   const version = $derived(app.cfg.version + (app.cfg.build ? ' · ' + app.cfg.build : ''));

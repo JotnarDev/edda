@@ -18,12 +18,13 @@
   import Playlists from './screens/Playlists.svelte';
   import Review from './screens/Review.svelte';
   import Settings from './screens/Settings.svelte';
+  import Check from './screens/Check.svelte';
   import Autofill from './shell/Autofill.svelte';
   import Shell from './shell/Shell.svelte';
 
   const SCREENS = { home: Home, arrivals: Arrivals, library: Library, album: Album, artists: Artists, artist: Artist, review: Review, lyrics: Lyrics,
-    genres: Genres, playlists: Playlists, batch: Batch, organize: Organize, duplicates: Duplicates, history: History, settings: Settings };
-  const TITLES = { home: 'Home', arrivals: 'New arrivals', library: 'Library', artists: 'Artists', review: 'To review', lyrics: 'Lyrics', genres: 'Genres', playlists: 'Playlists', batch: 'Batch edit', organize: 'Organize', duplicates: 'Duplicates', history: 'History', settings: 'Settings' };
+    genres: Genres, playlists: Playlists, batch: Batch, organize: Organize, duplicates: Duplicates, check: Check, history: History, settings: Settings };
+  const TITLES = { home: 'Home', arrivals: 'New arrivals', library: 'Library', artists: 'Artists', review: 'To review', lyrics: 'Lyrics', genres: 'Genres', playlists: 'Playlists', batch: 'Batch edit', organize: 'Organize', duplicates: 'Duplicates', check: 'File check', history: 'History', settings: 'Settings' };
   const Screen = $derived(SCREENS[route.name]);
   $effect(() => {
     const name = route.name === 'album' ? route.params.path?.split('/').pop() : route.name === 'artist' ? route.params.name : TITLES[route.name] && t(TITLES[route.name]);

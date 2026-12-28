@@ -7,8 +7,9 @@ COPY web ./
 RUN npm run build
 
 FROM python:3.15-alpine
-# rsgain measures ReplayGain; chromaprint gives fpcalc, the fingerprints AcoustID identifies songs with
-RUN apk add --no-cache su-exec rsgain chromaprint
+# rsgain measures ReplayGain; chromaprint gives fpcalc, the fingerprints AcoustID identifies songs with and finds
+# repeated ones; ffmpeg and flac decode every file for the file check
+RUN apk add --no-cache su-exec rsgain chromaprint ffmpeg flac
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt

@@ -3,6 +3,32 @@
   "Support Edda": "Apoya a Edda",
   "Edda is free. If it helps you, you can invite its developer to a coffee.": "Edda es gratis. Si te sirve, puedes invitar a un café a quien la desarrolla.",
   "Support on Ko-fi": "Apoyar en Ko-fi",
+  "File check": "Revisión de archivos",
+  "Plays every song through to find broken and cut-short files, and lossless files that look made from a lossy copy. Nothing is changed.": "Reproduce cada canción entera para encontrar archivos rotos o cortados, y archivos sin pérdida que parecen hechos a partir de una copia comprimida. No cambia nada.",
+  "Broken": "Roto",
+  "Cut short": "Cortado",
+  "Decoding errors": "Errores al decodificar",
+  "Suspect: may be lossy": "Sospechoso: quizá con pérdida",
+  "ffmpeg is not installed": "ffmpeg no está instalado",
+  "The Docker image includes it. Without Docker, install ffmpeg and flac.": "La imagen Docker lo incluye. Sin Docker, instala ffmpeg y flac.",
+  "Also files already checked": "También los ya revisados",
+  "{n} file checked": "{n} archivo revisado",
+  "{n} files checked": "{n} archivos revisados",
+  "{n} file to look at": "{n} archivo para mirar",
+  "{n} files to look at": "{n} archivos para mirar",
+  "“Suspect” is an estimate from the sound spectrum, not proof: old or quiet recordings can look the same. Listen before replacing anything.": "«Sospechoso» es una estimación a partir del espectro, no una prueba: las grabaciones antiguas o muy suaves pueden verse igual. Escucha antes de reemplazar nada.",
+  "No problems found": "No se encontraron problemas",
+  "Albums and songs you have more than once. Pick the copy to keep; the others are set aside, not deleted.": "Álbumes y canciones que tienes más de una vez. Elige la copia que se queda; las demás se apartan, no se borran.",
+  "fpcalc is not installed": "fpcalc no está instalado",
+  "The Docker image includes it. Without Docker, install Chromaprint.": "La imagen Docker lo incluye. Sin Docker, instala Chromaprint.",
+  "Look for repeated songs": "Buscar canciones repetidas",
+  "Compares how the songs sound, on this server. The first time takes a while.": "Compara cómo suenan las canciones, en este servidor. La primera vez tarda.",
+  "Same recording": "Misma grabación",
+  "Same name, sounds different": "Mismo nombre, suena distinto",
+  "Keep": "Conservar",
+  "Set aside": "Apartar",
+  "Set aside the ticked ones": "Apartar las marcadas",
+  "No repeated songs": "No hay canciones repetidas",
   "Tag from file names": "Etiquetar desde el nombre",
   "Reads the folders and file names with a template. Parts in [brackets] may be missing.": "Lee las carpetas y los nombres de archivo con una plantilla. Las partes entre [corchetes] pueden faltar.",
   "Regular expression": "Expresión regular",
@@ -111,6 +137,7 @@
   "Disconnected.": "Desconectado.",
   "Download": "Descargar",
   "Duplicate copy set aside": "Copia duplicada apartada",
+  "Set aside as repeated: {file}": "Apartada por repetida: {file}",
   "Duplicates": "Duplicados",
   "Empty. Use Remove to delete the lyrics file.": "Vacío. Usa Quitar para borrar el archivo de letra.",
   "Ended": "Fin",
@@ -626,6 +653,34 @@
     [
       "^(.*): playlist not updated \\((.*)\\)$",
       "$1: lista no actualizada ($2)"
+    ],
+    [
+      "^only (\\d+) of (\\d+) seconds play$",
+      "solo suenan $1 de $2 segundos"
+    ],
+    [
+      "^the sound stops at ([\\d.]+) kHz, as in a lossy copy$",
+      "el sonido se corta en $1 kHz, como en una copia con pérdida"
+    ],
+    [
+      "^the FLAC test failed: the sound does not match its checksum$",
+      "falló la prueba FLAC: el sonido no coincide con su suma de comprobación"
+    ],
+    [
+      "^no sound could be decoded$",
+      "no se pudo decodificar nada de sonido"
+    ],
+    [
+      "^the decoder gave up$",
+      "el decodificador se rindió"
+    ],
+    [
+      "^decoding it never ended$",
+      "la decodificación no terminaba nunca"
+    ],
+    [
+      "^these are no longer copies of the same song: look again$",
+      "ya no son copias de la misma canción: búscalas otra vez"
     ],
     [
       "^(\\d+) file\\(s\\) look read-only$",
