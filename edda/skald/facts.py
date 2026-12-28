@@ -10,11 +10,11 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from . import config
-from .ai import ai_enabled, ask_ai
-from .library import _index
-from .musicbrainz import mb_get, norm_title
-from .wiki import wikidata, wikipedia_intro
+from .. import config
+from ..ai import ai_enabled, ask_ai
+from ..library import _index
+from ..musicbrainz import mb_get, norm_title
+from ..wiki import wikidata, wikipedia_intro
 
 router = APIRouter()
 RETRY_EMPTY = 30 * 86400  # an album with nothing on Wikipedia is asked again after a month

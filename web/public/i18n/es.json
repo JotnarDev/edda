@@ -1,8 +1,164 @@
 {
+  "Everywhere": "En toda la app",
+  "This list": "Esta lista",
+  "Undo the last change": "Deshacer el último cambio",
+  "Save or review the changes": "Guardar o revisar los cambios",
+  "Play or pause": "Reproducir o pausar",
+  "Move between cells": "Moverte entre celdas",
+  "Edit the cell": "Editar la celda",
+  "Keep the value and go to the next cell": "Dejar el valor e ir a la celda siguiente",
+  "Cancel, or clear the selection": "Cancelar o quitar la selección",
+  "Space": "Espacio",
+  "Select the song": "Seleccionar la canción",
+  "Shift": "Mayús",
+  "Select a range": "Seleccionar un rango",
+  "click": "clic",
+  "Add or remove one": "Añadir o quitar una",
+  "Select up to here": "Seleccionar hasta aquí",
+  "Shortcuts": "Atajos",
+  "Rescan": "Volver a escanear",
+  "Compact mode": "Modo compacto",
+  "Missing cover, MusicBrainz or lyrics": "Falta portada, MusicBrainz o letra",
+  "Hi-res lossless": "Sin pérdida, alta resolución",
+  "Lossless": "Sin pérdida",
+  "Lossy, 256 kbps or more": "Con pérdida, 256 kbps o más",
+  "Lossy, under 256 kbps": "Con pérdida, menos de 256 kbps",
+  "Quality": "Calidad",
+  "Filters": "Filtros",
+  "Filter songs…": "Filtrar canciones…",
+  "From year": "Desde el año",
+  "To year": "Hasta el año",
+  "Saved filters": "Filtros guardados",
+  "Delete the filter {name}": "Borrar el filtro {name}",
+  "No saved filters yet.": "Aún no hay filtros guardados.",
+  "Save this filter": "Guardar este filtro",
+  "Clear filters": "Quitar filtros",
+  "Filter saved.": "Filtro guardado.",
+  "This browser cannot play {format} files.": "Este navegador no puede reproducir archivos {format}.",
+  "Player": "Reproductor",
+  "Previous song": "Canción anterior",
+  "Next song": "Canción siguiente",
+  "Position": "Posición",
+  "New value": "Valor nuevo",
+  "Empty removes the field": "Vacío elimina el campo",
+  "Nothing is written yet: you review the changes before saving them.": "Todavía no se escribe nada: revisas los cambios antes de guardarlos.",
+  "Add to the changes": "Añadir a los cambios",
+  "Edit {n} song": "Editar {n} canción",
+  "Edit {n} songs": "Editar {n} canciones",
+  "Selection": "Selección",
+  "{n} song selected": "{n} canción seleccionada",
+  "{n} songs selected": "{n} canciones seleccionadas",
+  "Edit selected": "Editar selección",
+  "Clear selection": "Quitar selección",
+  "Select all": "Seleccionar todo",
+  "Select {name}": "Seleccionar {name}",
+  "Table": "Tabla",
+  "Columns": "Columnas",
+  "Date": "Fecha",
+  "Status": "Estado",
+  "Done": "Listo",
+  "Review the changes": "Revisa los cambios",
+  "Nothing has been written yet. Each album can be undone from History.": "Todavía no se ha escrito nada. Cada álbum se puede deshacer desde el Historial.",
+  "Keep editing": "Seguir editando",
+  "reading {n} more albums…": "leyendo {n} álbumes más…",
+  "Arrows to move, Enter to edit a cell": "Flechas para moverte, Intro para editar la celda",
+  "Open the album": "Abrir el álbum",
+  "Review before and after…": "Revisar antes y después…",
+  "nothing written yet": "nada escrito todavía",
+  "no title": "sin título",
+  "no artist": "sin artista",
+  "plain": "sin sincronizar",
+  "synced": "sincronizada",
+  "instrumental": "instrumental",
+  "none": "ninguna",
+  "Saved {n} file.": "Guardado {n} archivo.",
+  "Saved {n} files.": "Guardados {n} archivos.",
+  "Write to {n} file": "Escribir en {n} archivo",
+  "Write to {n} files": "Escribir en {n} archivos",
+  "Pending": "Pendientes",
+  "Explore": "Explorar",
+  "Tidy up": "Ordenar",
+  "Control": "Control",
+  "The MusicBrainz tab of the album writes its IDs so it matches.": "La pestaña MusicBrainz del álbum escribe sus ID para que coincida.",
+  "Library figures": "Cifras de la biblioteca",
+  "Format": "Formato",
+  "Undid {n} of {total}, then stopped.": "Se deshicieron {n} de {total} y se detuvo.",
+  "Folder": "Carpeta",
+  "File name": "Nombre de archivo",
+  "(empty)": "(vacío)",
+  "changed": "cambiado",
+  "No details were kept for this change.": "No se guardaron detalles de este cambio.",
+  "Showing {a} of {b} albums": "Mostrando {a} de {b} álbumes",
+  "Show all": "Mostrar todos",
   "Support Edda on Ko-fi": "Apoyar Edda en Ko-fi",
   "Support Edda": "Apoya a Edda",
   "Edda is free. If it helps you, you can invite its developer to a coffee.": "Edda es gratis. Si te sirve, puedes invitar a un café a quien la desarrolla.",
   "Support on Ko-fi": "Apoyar en Ko-fi",
+  "What the health score counts": "Qué cuenta en la nota de salud",
+  "Also used by “To review” and by complete artists.": "También lo usan «Por revisar» y los artistas completos.",
+  "Cover": "Carátula",
+  "MusicBrainz match": "Enlace con MusicBrainz",
+  "Tags without problems": "Etiquetas sin problemas",
+  "Lyrics must be synchronized": "Las letras deben estar sincronizadas",
+  "Artist biography": "Biografía del artista",
+  "{d} of {n} songs have synced lyrics": "{d} de {n} canciones tienen letra sincronizada",
+  "{d} of {n} songs have lyrics": "{d} de {n} canciones tienen letra",
+  "File check": "Revisión de archivos",
+  "Plays every song through to find broken and cut-short files, and lossless files that look made from a lossy copy. Nothing is changed.": "Reproduce cada canción entera para encontrar archivos rotos o cortados, y archivos sin pérdida que parecen hechos a partir de una copia comprimida. No cambia nada.",
+  "Broken": "Roto",
+  "Cut short": "Cortado",
+  "Decoding errors": "Errores al decodificar",
+  "Suspect: may be lossy": "Sospechoso: quizá con pérdida",
+  "ffmpeg is not installed": "ffmpeg no está instalado",
+  "The Docker image includes it. Without Docker, install ffmpeg and flac.": "La imagen Docker lo incluye. Sin Docker, instala ffmpeg y flac.",
+  "Also files already checked": "También los ya revisados",
+  "{n} file checked": "{n} archivo revisado",
+  "{n} files checked": "{n} archivos revisados",
+  "{n} file to look at": "{n} archivo para mirar",
+  "{n} files to look at": "{n} archivos para mirar",
+  "“Suspect” is an estimate from the sound spectrum, not proof: old or quiet recordings can look the same. Listen before replacing anything.": "«Sospechoso» es una estimación a partir del espectro, no una prueba: las grabaciones antiguas o muy suaves pueden verse igual. Escucha antes de reemplazar nada.",
+  "No problems found": "No se encontraron problemas",
+  "Albums and songs you have more than once. Pick the copy to keep; the others are set aside, not deleted.": "Álbumes y canciones que tienes más de una vez. Elige la copia que se queda; las demás se apartan, no se borran.",
+  "fpcalc is not installed": "fpcalc no está instalado",
+  "The Docker image includes it. Without Docker, install Chromaprint.": "La imagen Docker lo incluye. Sin Docker, instala Chromaprint.",
+  "Look for repeated songs": "Buscar canciones repetidas",
+  "Compares how the songs sound, on this server. The first time takes a while.": "Compara cómo suenan las canciones, en este servidor. La primera vez tarda.",
+  "Same recording": "Misma grabación",
+  "Same name, sounds different": "Mismo nombre, suena distinto",
+  "Keep": "Conservar",
+  "Set aside": "Apartar",
+  "Set aside the ticked ones": "Apartar las marcadas",
+  "No repeated songs": "No hay canciones repetidas",
+  "Tag from file names": "Etiquetar desde el nombre",
+  "Reads the folders and file names with a template. Parts in [brackets] may be missing.": "Lee las carpetas y los nombres de archivo con una plantilla. Las partes entre [corchetes] pueden faltar.",
+  "Regular expression": "Expresión regular",
+  "Copy a field": "Copiar un campo",
+  "Into another field, on every track. An empty one erases nothing.": "A otro campo, en todas las pistas. Uno vacío no borra nada.",
+  "From": "Desde",
+  "To": "A",
+  "Only where it is empty": "Solo donde esté vacío",
+  "Add a copy": "Añadir una copia",
+  "Letter case": "Mayúsculas y minúsculas",
+  "Words like USA or McCartney keep their capitals, unless the whole value is in capitals.": "Palabras como USA o McCartney conservan sus mayúsculas, salvo que todo el valor esté en mayúsculas.",
+  "Title Case": "Tipo Título",
+  "Sentence case": "Tipo oración",
+  "UPPER CASE": "MAYÚSCULAS",
+  "lower case": "minúsculas",
+  "Change letter case": "Cambiar mayúsculas",
+  "Write “feat.” one way": "Escribir «feat.» de una sola forma",
+  "Only track artists and titles. Albums without one album artist on every track are left alone.": "Solo artistas y títulos de pista. Los álbumes sin un mismo artista del álbum en todas las pistas no se tocan.",
+  "Leave as is": "Dejar como está",
+  "In the artist": "En el artista",
+  "In the title": "En el título",
+  "Composer": "Compositor",
+  "Conductor": "Director",
+  "Performer (instrument)": "Intérprete (instrumento)",
+  "Comment": "Comentario",
+  "Rating (1–5)": "Valoración (1–5)",
+  "Split genres on \"/\" too": "Separar géneros también por \"/\"",
+  "Off: “Pop/Rock” is one genre. Turn it on if your files use “/” between genres. No file is changed by this.": "Apagado: «Pop/Rock» es un solo género. Actívalo si tus archivos usan «/» entre géneros. No cambia ningún archivo.",
+  "{n} other file moved": "{n} archivo más movido",
+  "{n} other files moved": "{n} archivos más movidos",
   "Sync with the song": "Sincronizar con la canción",
   "This song cannot be played here.": "Esta canción no se puede reproducir aquí.",
   "Play it to check. Tap a line to adjust it.": "Reprodúcela para comprobar. Toca una línea para ajustarla.",
@@ -58,7 +214,6 @@
   "Change cover": "Cambiar portada",
   "Change photo": "Cambiar foto",
   "Close all sessions": "Cerrar todas las sesiones",
-  "Compare with MusicBrainz": "Comparar con MusicBrainz",
   "Compilation (1 = yes)": "Recopilatorio (1 = sí)",
   "Compilations": "Recopilatorios",
   "Complete studio discography": "Discografía de estudio completa",
@@ -81,6 +236,7 @@
   "Disconnected.": "Desconectado.",
   "Download": "Descargar",
   "Duplicate copy set aside": "Copia duplicada apartada",
+  "Set aside as repeated: {file}": "Apartada por repetida: {file}",
   "Duplicates": "Duplicados",
   "Empty. Use Remove to delete the lyrics file.": "Vacío. Usa Quitar para borrar el archivo de letra.",
   "Ended": "Fin",
@@ -335,7 +491,6 @@
   "{n} tracks": "{n} pistas",
   "{n} values copied into the editor. Review them and press “Save to files”.": "{n} valores copiados al editor. Revísalos y pulsa «Guardar en los archivos».",
   "— don't match —": "— sin emparejar —",
-  "“Compare with MusicBrainz” on the album writes its IDs so it matches.": "«Comparar con MusicBrainz» en el álbum escribe sus ID para que coincida.",
   "A few lines about the album: when and how it was made, what it is known for.": "Unas líneas sobre el álbum: cuándo y cómo se hizo, por qué se le conoce.",
   "About this album": "Sobre este álbum",
   "Did you know?": "¿Sabías que…?",
@@ -446,6 +601,34 @@
   },
   "_patterns": [
     [
+      "^Not undone, so that newer changes are kept\\. Undo these first: (.*)$",
+      "No se ha deshecho, para conservar cambios más nuevos. Deshaz antes: $1"
+    ],
+    [
+      "^Not undone: (.*) is no longer there$",
+      "No se ha deshecho: $1 ya no está"
+    ],
+    [
+      "^Not undone: (.*) is not writable$",
+      "No se ha deshecho: no hay permiso de escritura en $1"
+    ],
+    [
+      "^Not undone: (.*) was changed since then, and that change would be lost$",
+      "No se ha deshecho: $1 ha cambiado desde entonces y ese cambio se perdería"
+    ],
+    [
+      "^Not undone: the backup of the pictures is missing$",
+      "No se ha deshecho: falta el respaldo de las imágenes"
+    ],
+    [
+      "^Not undone: the backup of (.*) is missing$",
+      "No se ha deshecho: falta el respaldo de $1"
+    ],
+    [
+      "^Not undone: (.*) exists again, and it would be overwritten$",
+      "No se ha deshecho: $1 vuelve a existir y se sobrescribiría"
+    ],
+    [
       "^(\\d+) files? not writable$",
       "$1 archivo(s) sin permiso de escritura"
     ],
@@ -532,6 +715,74 @@
     [
       "^(.*) exists again, so the album cannot go back there$",
       "$1 existe otra vez, así que el álbum no puede volver ahí"
+    ],
+    [
+      "^\"feat\\.\" not changed: give every track the same album artist first$",
+      "«feat.» sin cambios: primero pon el mismo artista del álbum en todas las pistas"
+    ],
+    [
+      "^invalid regular expression: (.*)$",
+      "expresión regular no válida: $1"
+    ],
+    [
+      "^invalid replacement: (.*)$",
+      "reemplazo no válido: $1"
+    ],
+    [
+      "^the regular expression takes too long: write it more simply$",
+      "la expresión regular tarda demasiado: escríbela más sencilla"
+    ],
+    [
+      "^(\\d+) file name\\(s\\) do not match the template$",
+      "$1 nombre(s) de archivo no siguen la plantilla"
+    ],
+    [
+      "^the template is empty: use fields such as \\{track\\} and \\{title\\}$",
+      "la plantilla está vacía: usa campos como {track} y {title}"
+    ],
+    [
+      "^put some text between two fields, or they cannot be told apart$",
+      "pon algún texto entre dos campos, o no se pueden distinguir"
+    ],
+    [
+      "^the template takes too long to match: write it more simply$",
+      "la plantilla tarda demasiado: escríbela más sencilla"
+    ],
+    [
+      "^(.*): playlist not updated \\((.*)\\)$",
+      "$1: lista no actualizada ($2)"
+    ],
+    [
+      "^only (\\d+) of (\\d+) seconds play$",
+      "solo suenan $1 de $2 segundos"
+    ],
+    [
+      "^the sound stops at ([\\d.]+) kHz, as in a lossy copy$",
+      "el sonido se corta en $1 kHz, como en una copia con pérdida"
+    ],
+    [
+      "^the FLAC test failed: the sound does not match its checksum$",
+      "falló la prueba FLAC: el sonido no coincide con su suma de comprobación"
+    ],
+    [
+      "^no sound could be decoded$",
+      "no se pudo decodificar nada de sonido"
+    ],
+    [
+      "^the decoder gave up$",
+      "el decodificador se rindió"
+    ],
+    [
+      "^decoding it never ended$",
+      "la decodificación no terminaba nunca"
+    ],
+    [
+      "^these are no longer copies of the same song: look again$",
+      "ya no son copias de la misma canción: búscalas otra vez"
+    ],
+    [
+      "^unknown kind of check$",
+      "tipo de comprobación desconocido"
     ],
     [
       "^(\\d+) file\\(s\\) look read-only$",
@@ -878,7 +1129,6 @@
   "private": "privada",
   "public": "pública",
   "today": "hoy",
-  "{d} of {n} songs have synced lyrics": "{d} de {n} canciones tienen letra sincronizada",
   "{h} h {m} min": "{h} h {m} min",
   "{lang}: saved as Song.{code}.lrc next to each song, with the same timestamps.": "{lang}: se guarda como Canción.{code}.lrc junto a cada canción, con las mismas marcas de tiempo.",
   "{list} look like the same genre": "{list} parecen el mismo género",

@@ -7,7 +7,8 @@ from .paths import safe
 
 router = APIRouter()
 
-TYPES = {".mp3": "audio/mpeg", ".flac": "audio/flac", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".opus": "audio/ogg"}
+TYPES = {".mp3": "audio/mpeg", ".flac": "audio/flac", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".opus": "audio/ogg",
+         ".wav": "audio/wav", ".aiff": "audio/aiff", ".aif": "audio/aiff"}
 
 
 @router.get("/api/audio")

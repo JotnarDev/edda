@@ -5,13 +5,13 @@ import threading
 import time
 from pathlib import Path
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 
 from .config import AUDIO, DATA, MUSIC, TRASH
-from .covers import cover_quality, cover_version, folder_images, has_cover
+from .covers import album_images, cover_quality, cover_version, has_cover
+from .formats import open_file
 from .lyrics import lyrics_state, translation_lang
-from .paths import audio_files, rel, safe
+from .paths import album_dir, audio_files, disc_dirs, disc_number, rel, safe
 
 router = APIRouter()
 
@@ -25,6 +25,7 @@ ALBUM_FIELDS = [
 TRACK_FIELDS = [
     "tracknumber", "discnumber", "title", "artist", "artistsort", "titlesort", "discsubtitle",
     "musicbrainz_trackid", "musicbrainz_releasetrackid", "musicbrainz_artistid",
+    "composer", "conductor", "performer", "comment", "isrc", "bpm", "rating",
 ]
 FIELDS = ALBUM_FIELDS + TRACK_FIELDS
 _index = {"albums": [], "ready": False, "when": 0}
@@ -32,7 +33,7 @@ _index = {"albums": [], "ready": False, "when": 0}
 
 def read_tags(f: Path) -> dict:
     try:
-        m = mutagen.File(f, easy=True)
+        m = open_file(f)
     except Exception as e:  # unreadable file: show it, don't crash the album
         return {"file": rel(f), "error": str(e), "tags": {}}
     tags = {}
@@ -47,7 +48,9 @@ def read_tags(f: Path) -> dict:
     length = round(m.info.length) if m is not None and getattr(m, "info", None) else None
     bitrate = getattr(getattr(m, "info", None), "bitrate", None)
     return {"file": rel(f), "name": f.name, "length": length, "writable": os.access(f, os.W_OK),
-            "bitrate": round(bitrate / 1000) if bitrate else None, "cover": has_cover(f), "tags": tags}
+            "bitrate": round(bitrate / 1000) if bitrate else None, "cover": has_cover(f), "tags": tags,
+            "rate": getattr(getattr(m, "info", None), "sample_rate", None),
+            "bits": getattr(getattr(m, "info", None), "bits_per_sample", None) or None}
 
 
 def track_order(t: dict):
@@ -56,7 +59,8 @@ def track_order(t: dict):
             return int(str(v or "").split("/")[0])
         except ValueError:
             return 9999
-    return (num(t["tags"].get("discnumber")) if t["tags"].get("discnumber") else 1,
+    folder = disc_number(Path(t.get("file", "")).parent.name)
+    return (num(t["tags"].get("discnumber")) if t["tags"].get("discnumber") else folder or 1,
             num(t["tags"].get("tracknumber")), t.get("name", ""))
 
 
@@ -75,7 +79,7 @@ def album_problems(tracks: list) -> list:
             out.append(f"{label} differs between tracks")
     if any(not t["tags"].get("tracknumber") for t in tracks):
         out.append("missing track numbers")
-    if not any(t.get("cover") for t in tracks) and not folder_images((MUSIC / tracks[0]["file"]).parent):
+    if not any(t.get("cover") for t in tracks) and not album_images(album_dir(MUSIC / tracks[0]["file"])):
         out.append("no cover")
     locked = sum(1 for t in tracks if t.get("writable") is False)
     if locked:  # saving would fail: say so now (fix with chown/chmod, or PUID/PGID in Docker)
@@ -89,16 +93,31 @@ def newest(files) -> int:
     return max((f.stat().st_mtime_ns for f in files), default=0)
 
 
+def folder_mtime(folder: Path) -> int:
+    """Changes when files are added to or removed from the album."""
+    return int(max(d.stat().st_mtime for d in [folder, *disc_dirs(folder)]))
+
+
+def lyric_states(files) -> list[tuple[str, set]]:
+    """(lyrics state, names in its folder) for each song."""
+    names: dict = {}
+    out = []
+    for f in files:
+        here = names.setdefault(f.parent, {x.name for x in f.parent.iterdir()})
+        out.append((lyrics_state(f, here), here))
+    return out
+
+
 def album_entry(folder: Path, aud: list) -> dict:
     tracks = [read_tags(folder / f) for f in aud]
     t0 = tracks[0]["tags"]
-    names = {x.name for x in folder.iterdir()}
+    states = lyric_states(folder / f for f in aud)
     ly = {"synced": 0, "plain": 0, "instrumental": 0, "none": 0}
-    for f in aud:
-        ly[lyrics_state(folder / f, names) or "none"] += 1
+    for state, _ in states:
+        ly[state or "none"] += 1
     tr = translation_lang()
-    ly["tr"] = sum(1 for f in aud if f"{Path(f).stem}.{tr}.lrc" in names) if tr else 0
-    return {"ly": ly,
+    ly["tr"] = sum(1 for f, (_, names) in zip(aud, states, strict=True) if f"{Path(f).stem}.{tr}.lrc" in names) if tr else 0
+    entry = {"ly": ly,
         "path": rel(folder), "folder": folder.name, "first": tracks[0]["file"],
         "artist": folder.parent.name if folder.parent != MUSIC else "",
         "album": t0.get("album", folder.name), "albumartist": t0.get("albumartist", ""),
@@ -108,9 +127,12 @@ def album_entry(folder: Path, aud: list) -> dict:
         "artistid": t0.get("musicbrainz_albumartistid", "").split(";")[0].strip(),
         "cv": cover_version(folder, MUSIC / tracks[0]["file"]),
         "cq": cover_quality(MUSIC / tracks[0]["file"]),
-        "dm": int(folder.stat().st_mtime),  # folder mtime: changes when files are added/removed
+        "dm": folder_mtime(folder),
         "am": newest(folder / f for f in aud),
     }
+    from .tracks import note  # here: tracks reads through this module
+    note(entry, tracks, states)
+    return entry
 
 
 _index_lock = threading.Lock()
@@ -124,12 +146,17 @@ def build_index(full: bool = True):
         for root, dirs, files in os.walk(MUSIC):
             dirs[:] = sorted(d for d in dirs if d != TRASH.name)
             aud = [f for f in sorted(files) if Path(f).suffix.lower() in AUDIO]
+            discs = [] if aud else disc_dirs(Path(root))
+            if discs:  # one album: do not list the disc folders again
+                names = {d.name for d in discs}
+                dirs[:] = [d for d in dirs if d not in names]
+                aud = [f.relative_to(root).as_posix() for f in audio_files(Path(root))]
             if not aud:
                 continue
             folder = Path(root)
             prev = old.pop(rel(folder), None)
             try:
-                if (prev and prev.get("dm") == int(folder.stat().st_mtime) and prev.get("tracks") == len(aud)
+                if (prev and prev.get("dm") == folder_mtime(folder) and prev.get("tracks") == len(aud)
                         and prev.get("am") == newest(folder / f for f in aud)):
                     albums.append(prev)
                     continue
@@ -154,6 +181,8 @@ def build_index(full: bool = True):
             tmp.replace(DATA / "index.json")  # never half a cache: rebuilding it takes minutes on a NAS
         except OSError:
             pass
+        from .tracks import persist
+        persist()
 
 
 def watch_library():
@@ -178,7 +207,7 @@ def refresh_album_in_index(path: str):
                      problems=album_problems(tracks),
                      cv=cover_version(folder, MUSIC / tracks[0]["file"]),
                      cq=cover_quality(MUSIC / tracks[0]["file"]),
-                     dm=int(folder.stat().st_mtime), am=newest(audio_files(folder)))
+                     dm=folder_mtime(folder), am=newest(audio_files(folder)))
     _index["when"] = time.time()
 
 
@@ -200,11 +229,10 @@ def album(path: str):
     folder = safe(path)
     if not folder.is_dir():
         raise HTTPException(404, "folder not found")
-    names = {x.name for x in folder.iterdir()}
     tracks = sorted((read_tags(f) for f in audio_files(folder)), key=track_order)
     tr = translation_lang()
-    for t in tracks:
-        t["lyrics"] = lyrics_state(MUSIC / t["file"], names)
+    for t, (state, names) in zip(tracks, lyric_states(MUSIC / t["file"] for t in tracks), strict=True):
+        t["lyrics"] = state
         t["tr"] = bool(tr) and f"{Path(t['file']).stem}.{tr}.lrc" in names
     return {"path": path, "folder": folder.name, "tracks": tracks, "problems": album_problems(tracks),
             "album_fields": ALBUM_FIELDS, "track_fields": TRACK_FIELDS}

@@ -66,7 +66,7 @@ DISCO_FILE = DATA / "discography-cache.json"
 ALBUM_FACTS_FILE = DATA / "album-facts.json"  # Skald: the Wikipedia intro and one fun fact per album
 AUTH_FILE = DATA / "auth.json"  # generated login (password hash) and the key that signs sessions
 
-AUDIO = {".mp3", ".flac", ".m4a", ".ogg", ".opus"}
+AUDIO = {".mp3", ".flac", ".m4a", ".ogg", ".opus", ".wav", ".aiff", ".aif", ".dsf", ".wv", ".ape", ".wma"}
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 LOGO_EXT = {".png", ".svg", ".webp"}
 FOLDER_COVER_NAMES = {"cover", "folder", "front"}  # what music servers look for before the embedded picture

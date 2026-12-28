@@ -1,31 +1,24 @@
-"""Optional integration with Skald (Android player): what it reads under /api/skald/*. Only with EDDA_SKALD=true."""
+"""What Skald reads under /api/skald/*. Its contract: do not break it."""
 import re
 import time
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import config
-from .albumfacts import album_facts
-from .artists import info_payload
-from .config import MUSIC
-from .genres import skald_genres
-from .library import _index
-from .lyrics import lyric_files, track_meta
-from .musicbrainz import _disco_dates, mb_discography, norm_title
-from .navidrome import skald_playlists
-from .paths import artist_dir, audio_files, rel, safe
-from .translation import META, STAMPS, is_same, target
+from ..artists import info_payload
+from ..config import MUSIC
+from ..genres import skald_genres
+from ..library import _index
+from ..lyrics import lyric_files, track_meta
+from ..musicbrainz import _disco_dates, mb_discography, norm_title
+from ..navidrome import skald_playlists
+from ..paths import artist_dir, audio_files, rel, safe
+from ..translation import META, STAMPS, is_same, target
+from .facts import album_facts
 
-
-def skald_on():
-    if not config.SKALD:
-        raise HTTPException(404, "the Skald integration is off (EDDA_SKALD)")
-
-
-router = APIRouter(dependencies=[Depends(skald_on)])
+router = APIRouter()
 
 
 def find_artist_folder(name: str, mbid: str = "") -> Path | None:
@@ -121,7 +114,7 @@ def find_track(artist: str, album: str, title: str) -> Path | None:
     for a in cands:
         for f in audio_files(MUSIC / a["path"]):
             m = track_meta(f)
-            if norm_title(m["title"]) == nt or norm_title(f.stem).endswith(nt):
+            if norm_title(m["title"]) == nt or (nt and norm_title(f.stem).endswith(nt)):
                 return f
     return None
 

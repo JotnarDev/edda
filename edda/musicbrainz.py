@@ -3,13 +3,13 @@ import json
 import re
 import threading
 import time
-import unicodedata
 
 import httpx
 from fastapi import APIRouter, HTTPException
 
 from .config import DISCO_FILE, MB, UA
 from .library import _index
+from .text import fold
 
 router = APIRouter()
 _mb_lock = threading.Lock()
@@ -51,6 +51,22 @@ def mb_get(path: str, params: dict):
 
 def credit(ac) -> str:
     return "".join(a.get("name", a["artist"]["name"]) + a.get("joinphrase", "") for a in ac or [])
+
+
+# Genre words MusicBrainz writes in lower case that are initials.
+ACRONYMS = {"aor", "dj", "diy", "ebm", "edm", "idm", "mpb", "nwobhm", "nyhc", "r&b", "uk", "us"}
+
+
+def genre_name(name: str, every_word: bool = True) -> str:
+    """MusicBrainz's "uk garage" -> "UK Garage" (every_word=False: "UK garage")."""
+    out = []
+    for i, word in enumerate(re.split(r"([ \-/(]+)", name)):  # odd pieces are what separates the words
+        if word.casefold() in ACRONYMS:
+            word = word.upper()
+        elif every_word or i == 0:
+            word = word[:1].upper() + word[1:]
+        out.append(word)
+    return "".join(out)
 
 
 @router.get("/api/mb/search")
@@ -97,7 +113,7 @@ def mb_release(mbid: str):
     genre_names = []
     for g in genres:
         if g["name"] not in genre_names:
-            genre_names.append(g["name"].title())
+            genre_names.append(genre_name(g["name"]))
     labels = [l for l in r.get("label-info", []) if l.get("label")]
     aac = r.get("artist-credit") or []
     album = {
@@ -160,7 +176,7 @@ def mb_artist(name: str = "", mbid: str = ""):
     kind = {"Group": "Band", "Person": "Artist", "Orchestra": "Orchestra", "Choir": "Choir"}.get(a.get("type") or "", "")
     ended = bool(life.get("ended"))
     top = sorted(a.get("genres") or [], key=lambda g: -int(g.get("count") or 0))[:3]  # most voted first
-    genre = ", ".join(g["name"][:1].upper() + g["name"][1:] for g in top if g.get("name"))
+    genre = ", ".join(genre_name(g["name"], every_word=False) for g in top if g.get("name"))
     qid = next(((r.get("url") or {}).get("resource", "").rsplit("/", 1)[-1] for r in a.get("relations", [])
                 if r.get("type") == "wikidata"), "")
     return {"genre": genre, "qid": qid, "mbid": mbid, "name": a.get("name", ""), "started": (life.get("begin") or "")[:4],
@@ -174,8 +190,7 @@ EDITION = re.compile(r"\s*[\(\[][^\)\]]*(deluxe|remaster|reissue|edition|version
 def norm_title(t: str) -> str:
     t = EDITION.sub("", t or "")
     t = re.sub(r"\s+-\s+.*(deluxe|remaster|reissue|edition|version).*$", "", t, flags=re.I)
-    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower().replace("&", "and")
-    return re.sub(r"[^a-z0-9]+", "", t)
+    return fold(t)
 
 
 try:  # survives restarts: MusicBrainz is slow, the dashboard reads this
@@ -232,7 +247,8 @@ def disco_match(name: str, mbid: str, groups: list) -> dict:
     by_rg = {a["rgid"]: a for a in local if a.get("rgid")}
     by_title = {}
     for a in local:
-        by_title.setdefault(norm_title(a["album"]), a)
+        if norm_title(a["album"]):
+            by_title.setdefault(norm_title(a["album"]), a)
     used, out = set(), []
     for g in groups:
         a = by_rg.get(g["id"]) or by_title.get(norm_title(g.get("title", "")))

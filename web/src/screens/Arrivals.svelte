@@ -2,7 +2,9 @@
   import { onDestroy, onMount } from 'svelte';
   import { api, post } from '../lib/api.js';
   import { t, tn, tServer } from '../lib/i18n.js';
-  import { lyDone, lyTotal } from '../lib/review.js';
+  import { lyCovered, lyTotal } from '../lib/health.js';
+  import { checksOf } from '../lib/review.js';
+  import ReviewTabs from '../lib/ReviewTabs.svelte';
   import { href } from '../lib/router.svelte.js';
   import { app, fail, refresh, toast } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
@@ -25,7 +27,7 @@
   /** What an album still lacks; empty = finished. */
   const missing = (a) => [
     !a.matched && t('MusicBrainz'), !a.cover && t('cover'),
-    lyTotal(a.ly) && lyDone(a.ly) < lyTotal(a.ly) && t('lyrics {d}/{n}', { d: lyDone(a.ly), n: lyTotal(a.ly) }),
+    lyTotal(a.ly) && lyCovered(a.ly, checksOf(app.dash)) < lyTotal(a.ly) && t('lyrics {d}/{n}', { d: lyCovered(a.ly, checksOf(app.dash)), n: lyTotal(a.ly) }),
     a.problems.some((p) => p !== 'no cover') && t('tags'),
   ].filter(Boolean);
   const todo = $derived((albums || []).filter((a) => !a.done && missing(a).length));
@@ -77,11 +79,13 @@
 <!-- icons: check undo -->
 <div class="page">
   <header class="page-head">
-    <div class="grow"><h1>{t('New arrivals')}</h1>
+    <div class="grow"><h1>{t('To review')}</h1>
       <p>{t('Albums that reached the library lately. Process finishes them for you: tags, MusicBrainz, cover and lyrics. Anything unclear is left for you to check.')}</p></div>
     <Segmented label={t('Period')} bind:value={days} onchange={() => { albums = null; load(); }}
       options={[{ value: 7, label: t('7 days') }, { value: 30, label: t('30 days') }, { value: 90, label: t('90 days') }]} />
   </header>
+
+  <ReviewTabs current="arrivals" />
 
   <section class="card tight opts">
     <div class="d grow"><b>{t('Also organize folders and file names')}</b><span class="small muted">{t('With the template from Organize, after the tags are fixed.')} <a href={href('organize')}>{t('Organize')}</a></span></div>

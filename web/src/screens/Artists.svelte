@@ -1,6 +1,7 @@
 <script>
   import { t, tn } from '../lib/i18n.js';
-  import { factsOk, lyricsFull } from '../lib/review.js';
+  import { artistComplete } from '../lib/health.js';
+  import { checksOf, factsOk } from '../lib/review.js';
   import { href, route } from '../lib/router.svelte.js';
   import { app } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
@@ -14,7 +15,8 @@
   let filter = $state(route.params.f || localStorage.getItem('artistFilter') || 'all');
   $effect(() => localStorage.setItem('artistFilter', filter));
   const A = $derived(app.dash?.artists || []);
-  const complete = (a) => a.photo && a.summary && factsOk(a) && (!app.cfg.skald || a.logo) && (!a.disco || a.disco.have === a.disco.total) && a.albums.every((al) => al.cover && al.mb && !al.problems.length && lyricsFull(al));
+  const checks = $derived(checksOf(app.dash));
+  const complete = (a) => artistComplete(a, checks, app.cfg.skald);
   const FILTERS = $derived([
     ['all', t('All'), () => true],
     ['missing', t('Missing something'), (a) => !complete(a)],
@@ -53,7 +55,8 @@
   {:else}
     <div class="grid">
       {#each shown as a (a.name)}
-        {const miss = $derived([!a.photo && 'photo', !a.summary && 'notes', !factsOk(a) && 'info', app.cfg.skald && !a.logo && 'title'].filter(Boolean))}
+        {const miss = $derived([checks.includes('photo') && !a.photo && 'photo', checks.includes('summary') && !a.summary && 'notes', checks.includes('facts') && !factsOk(a) && 'info',
+          checks.includes('logo') && app.cfg.skald && !a.logo && 'title'].filter(Boolean))}
         <a class="art" href={href('artist', { name: a.name })}>
           <Cover src={a.photo ? artistImg(a.name, 300, app.stamp) : ''} name={a.name} round />
           <span class="n ellipsis">{a.name}</span>

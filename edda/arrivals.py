@@ -26,7 +26,7 @@ from .library import _index, track_order
 from .musicbrainz import mb_release, mb_search, norm_title
 from .navidrome import rescan_after_save
 from .notify import send_later
-from .paths import audio_files, rel, safe
+from .paths import audio_files, disc_number, rel, safe
 
 router = APIRouter()
 _lock = threading.Lock()
@@ -73,6 +73,12 @@ def note(albums: list[dict]):
         new = []
         for a in albums:
             if a["path"] not in data:
+                discs = [v for k, v in data.items()  # listed disc by disc until now: the same album, not a new one
+                         if k.startswith(a["path"] + "/") and disc_number(k[len(a["path"]) + 1:]) is not None]
+                if discs:
+                    data[a["path"]] = dict(min(discs, key=lambda v: v["seen"]))
+                    changed = True
+                    continue
                 data[a["path"]] = {"seen": _oldest(a, now) if first else now}
                 changed = True
                 if not first:
@@ -95,7 +101,8 @@ def move(old: str, new: str):
 # ------------------------------------------------------------------ the steps
 
 def _sim(a: str, b: str) -> float:
-    return SequenceMatcher(None, norm_title(a), norm_title(b)).ratio()
+    x, y = norm_title(a), norm_title(b)
+    return SequenceMatcher(None, x, y).ratio() if x and y else 0.0
 
 
 def _tracks(path: str) -> list[dict]:
@@ -217,8 +224,9 @@ def process_album(path: str, organize: bool) -> list[str]:
             if op["conflict"]:
                 did.append(f"not moved ({op['conflict']})")
             elif op["changed"]:
-                apply_plan(op)  # keeps the arrival date under the new path
-                did.append(f"moved to {op['to']}")
+                failed = []
+                apply_plan(op, failed)  # keeps the arrival date under the new path
+                did += [f"moved to {op['to']}", *failed]
                 path = op["to"]
     _reindex(path, path)  # lyrics and covers changed too: the whole entry, not only the tags
     return did

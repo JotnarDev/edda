@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from . import config
 from .ai import ask_ai
 from .lyrics import LRC_LINE, embedded_lyrics, is_instrumental_lrc, lyric_files, track_meta, write_lyrics
-from .paths import audio_files, rel, safe
+from .paths import album_dir, audio_files, rel, safe
 from .store import _lock, log_entry
 
 router = APIRouter()
@@ -137,7 +137,7 @@ def set_translation(req: TranslationRequest):
     f = safe(req.file)
     if not f.is_file():
         raise HTTPException(404, "file not found")
-    entry = {"id": uuid.uuid4().hex[:12], "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "album": rel(f.parent),
+    entry = {"id": uuid.uuid4().hex[:12], "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "album": rel(album_dir(f)),
              "kind": "lyrics", "files": [], "what": f"{f.stem} · translation ({target()[0]})"}
     if req.ai:
         r = translate_song(f, entry)

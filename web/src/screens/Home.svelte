@@ -23,6 +23,13 @@
   async function loadHist() { try { hist = (await api('/api/history')).slice(0, 6); } catch { /* not important */ } }
   $effect(() => { app.when; loadHist(); });
 
+  // icons: album artist lyrics travel_explore
+  const figures = $derived(h ? [
+    { icon: 'album', tone: 'coral', href: href('library'), value: fmtNum(h.albums), label: t('Albums'), note: t('{n}% with cover', { n: pct(h.covers, h.albums) }), fill: pct(h.covers, h.albums) },
+    { icon: 'artist', tone: 'teal', href: href('artists'), value: fmtNum(h.artists), label: t('Artists'), note: t('{n}% with photo', { n: pct(h.photos, h.artists) }), fill: pct(h.photos, h.artists) },
+    { icon: 'lyrics', tone: 'amber', href: href('lyrics'), value: pct(h.withLyrics, h.tracks) + '%', label: t('Songs with lyrics'), note: `${fmtNum(h.withLyrics)} / ${fmtNum(h.tracks)}`, fill: pct(h.withLyrics, h.tracks) },
+    { icon: 'travel_explore', tone: 'indigo', href: href('review', { kind: 'mb' }), value: pct(h.matched, h.albums) + '%', label: t('Matched on MusicBrainz'), note: `${fmtNum(h.matched)} / ${fmtNum(h.albums)}`, fill: pct(h.matched, h.albums) },
+  ] : []);
   const greeting = $derived(h ? (h.score >= 85 ? t('Your library is in good shape') : h.score >= 60 ? t('A few things need attention') : t('Plenty to tidy up')) : '');
   async function doUndo(id) {
     if (!window.confirm(t('Restore the previous state of these files?'))) return;
@@ -34,7 +41,7 @@
 <div class="page">
   {#if !app.dash}
     <div class="hero card skeleton" style="height:260px"></div>
-    <div class="stats">{#each [1, 2, 3, 4] as i (i)}<div class="skeleton" style="height:132px"></div>{/each}</div>
+    <div class="skeleton" style="height:76px"></div>
   {:else}
     <section class="top">
       <div class="hero card">
@@ -51,32 +58,18 @@
           </div>
         </div>
       </div>
-      <div class="stats">
-        <a class="stat card" href={href('library')}>
-          <span class="si coral"><Icon name="album" /></span>
-          <b class="round">{fmtNum(h.albums)}</b><span>{t('Albums')}</span>
-          <div class="bar" title={t('{n}% have a cover', { n: pct(h.covers, h.albums) })}><i style:width="{pct(h.covers, h.albums)}%"></i></div>
-          <span class="tiny muted">{t('{n}% with cover', { n: pct(h.covers, h.albums) })}</span>
-        </a>
-        <a class="stat card" href={href('artists')}>
-          <span class="si teal"><Icon name="artist" /></span>
-          <b class="round">{fmtNum(h.artists)}</b><span>{t('Artists')}</span>
-          <div class="bar"><i style:width="{pct(h.photos, h.artists)}%"></i></div>
-          <span class="tiny muted">{t('{n}% with photo', { n: pct(h.photos, h.artists) })}</span>
-        </a>
-        <a class="stat card" href={href('lyrics')}>
-          <span class="si amber"><Icon name="lyrics" /></span>
-          <b class="round">{pct(h.withLyrics, h.tracks)}<small>%</small></b><span>{t('Songs with lyrics')}</span>
-          <div class="bar"><i style:width="{pct(h.withLyrics, h.tracks)}%"></i></div>
-          <span class="tiny muted">{fmtNum(h.withLyrics)} / {fmtNum(h.tracks)}</span>
-        </a>
-        <a class="stat card" href={href('review', { kind: 'mb' })}>
-          <span class="si indigo"><Icon name="travel_explore" /></span>
-          <b class="round">{pct(h.matched, h.albums)}<small>%</small></b><span>{t('Matched on MusicBrainz')}</span>
-          <div class="bar"><i style:width="{pct(h.matched, h.albums)}%"></i></div>
-          <span class="tiny muted">{fmtNum(h.matched)} / {fmtNum(h.albums)}</span>
-        </a>
-      </div>
+      <nav class="stats card" aria-label={t('Library figures')}>
+        {#each figures as f (f.label)}
+          <a class="stat" href={f.href}>
+            <span class={['si', f.tone]}><Icon name={f.icon} size={20} /></span>
+            <span class="st">
+              <span class="line"><b class="round">{f.value}</b><span class="ellipsis">{f.label}</span></span>
+              <span class="tiny muted ellipsis">{f.note}</span>
+              <span class="bar"><i style:width="{f.fill}%"></i></span>
+            </span>
+          </a>
+        {/each}
+      </nav>
     </section>
 
     <section class="cols">
@@ -118,19 +111,20 @@
 </div>
 
 <style>
-  .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; }
+  .top { display: flex; flex-direction: column; gap: 12px; }
   .hero { display: flex; align-items: center; gap: 32px; padding: 32px; background: linear-gradient(135deg, var(--primary-c), var(--s-low) 70%); }
   .hero-t { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .hero h1 { font-size: clamp(28px, 3vw, 40px); }
   .score { font-size: 44px; line-height: 1; }
   .score span { font-size: 22px; margin-left: 2px; }
-  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .stat { display: flex; flex-direction: column; gap: 6px; padding: 20px; color: var(--on); text-decoration: none; transition: background .2s; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 4px; padding: 8px; }
+  .stat { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; min-width: 0; color: var(--on); text-decoration: none; transition: background .2s; }
   .stat:hover { background: var(--s); text-decoration: none; }
-  .stat b { font-size: 34px; line-height: 1.05; margin-top: 6px; }
-  .stat b small { font-size: 18px; }
-  .stat > span:not(.si):not(.tiny) { font-size: 14px; color: var(--on-var); margin-bottom: 4px; }
-  .si { width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  .st { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .line { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 14px; color: var(--on-var); }
+  .line b { font-size: 22px; color: var(--on); }
+  .stats .bar { margin-top: 4px; }
+  .si { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
   .si.coral { background: var(--primary-c); color: var(--on-primary-c); }
   .si.teal { background: var(--teal-c); color: var(--on-teal-c); }
   .si.amber { background: var(--warn-c); color: var(--on-warn-c); }
@@ -148,14 +142,16 @@
   .act { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-width: 0; }
   .ai { width: 36px; height: 36px; border-radius: 12px; background: var(--s-high); color: var(--on-var); display: flex; align-items: center; justify-content: center; flex: none; }
   .act .t { font-size: 14px; }
-  @media (max-width: 1280px) { .top, .cols { grid-template-columns: minmax(0, 1fr); } .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 1280px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 840px) {
     .hero { flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px; }
     .hero :global(.ring) { width: 128px !important; height: 128px !important; }
     .hero :global(.ring svg) { width: 128px; height: 128px; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .stat { padding: 16px; }
-    .stat b { font-size: 28px; }
+    .stat { padding: 8px; gap: 8px; }
+    .si { display: none; }
+    .line { flex-direction: column; gap: 0; font-size: 13px; }
+    .line .ellipsis { white-space: normal; max-width: 100%; }
     .recent { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   }
   @media (max-width: 480px) { .recent { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -55,4 +55,6 @@ export const LABELS = () => ({
   musicbrainz_albumartistid: t('MB album artist ID'), tracknumber: '#', discnumber: t('Disc'), title: t('Title'),
   artist: t('Artist'), artistsort: t('Artist sort'), titlesort: t('Title sort'), discsubtitle: t('Disc subtitle'),
   musicbrainz_trackid: t('MB recording ID'), musicbrainz_releasetrackid: t('MB track ID'), musicbrainz_artistid: t('MB artist ID'),
+  composer: t('Composer'), conductor: t('Conductor'), performer: t('Performer (instrument)'), comment: t('Comment'),
+  isrc: 'ISRC', bpm: 'BPM', rating: t('Rating (1–5)'),
 });

@@ -1,13 +1,15 @@
 <script>
+  import { checksOf } from '../lib/review.js';
   import { api, post } from '../lib/api.js';
   import { lang, LANGS, lname, setLang, t } from '../lib/i18n.js';
   import { route } from '../lib/router.svelte.js';
-  import { app, fail, toast } from '../lib/state.svelte.js';
+  import { app, fail, toast, loadDash } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
   import { KOFI } from '../lib/links.js';
   import Chip from '../lib/ui/Chip.svelte';
   import Icon from '../lib/ui/Icon.svelte';
   import Segmented from '../lib/ui/Segmented.svelte';
+  import FilterChip from '../lib/ui/FilterChip.svelte';
   import Switch from '../lib/ui/Switch.svelte';
   import Automation from '../settings/Automation.svelte';
   import Servers from '../settings/Servers.svelte';
@@ -46,6 +48,15 @@
   }
   async function toggle(key, v) {
     try { s = await post('/api/settings', { values: { [key]: v } }); } catch (e) { fail(e); }
+  }
+  const checks = $derived(checksOf(app.dash));
+  const HEALTH = $derived([['cover', t('Cover')], ['mb', t('MusicBrainz match')], ['genre', t('Genre')], ['tags', t('Tags without problems')], ['lyrics', t('Lyrics')],
+    ['synced', t('Lyrics must be synchronized')], ['photo', t('Artist photo')], ['summary', t('Artist biography')], ['facts', t('Artist facts')],
+    ...(app.cfg.skald ? [['logo', t('Artist logo')]] : [])]);
+  async function toggleCheck(k) {
+    const next = checks.includes(k) ? checks.filter((x) => x !== k) : [...checks, k];
+    await toggle('health_checks', next.join(',') || 'none');
+    await loadDash();
   }
   function setTheme(v) {
     localStorage.setItem('theme', v);
@@ -152,6 +163,21 @@
           <Segmented label={t('Language')} bind:value={uiLang} options={Object.entries(LANGS).map(([k, v]) => ({ value: k, label: v }))} onchange={setLang} /></div>
         <div class="setting"><div class="d"><b>{t('Theme')}</b></div>
           <Segmented label={t('Theme')} bind:value={theme} options={[{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }]} onchange={setTheme} /></div>
+        {#if s}
+          <div class="setting"><div class="d"><b>{t('Split genres on "/" too')}</b><span>{t('Off: “Pop/Rock” is one genre. Turn it on if your files use “/” between genres. No file is changed by this.')}</span></div>
+            {#if s.genre_split_slash.locked}{@render env(s.genre_split_slash.env)}{/if}
+            <Switch checked={s.genre_split_slash.value} label={t('Split genres on "/" too')} disabled={s.genre_split_slash.locked || app.cfg.readOnly} onchange={(v) => toggle('genre_split_slash', v)} /></div>
+        {/if}
+        {#if s}
+          <div class="setting health"><div class="d"><b>{t('What the health score counts')}</b><span>{t('Also used by “To review” and by complete artists.')}</span></div>
+            {#if s.health_checks.locked}{@render env(s.health_checks.env)}{/if}
+            <div class="row">
+              {#each HEALTH as [k, label] (k)}
+                <FilterChip selected={checks.includes(k)} onclick={() => !s.health_checks.locked && !app.cfg.readOnly && toggleCheck(k)}>{label}</FilterChip>
+              {/each}
+            </div>
+          </div>
+        {/if}
         <div class="setting"><div class="d"><b>{t('Keyboard shortcuts')}</b>
           <span><kbd>/</kbd> {t('search')} · <kbd>s</kbd> {t('save')} · <kbd>z</kbd> {t('undo the last change')} · <kbd>j</kbd> <kbd>k</kbd> {t('next and previous album')}</span></div></div>
       </section>
@@ -210,4 +236,6 @@
   .end { justify-content: flex-end; padding-top: 8px; }
   .env { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--s-high); color: var(--on-var); font: 600 12px ui-monospace, monospace; }
   @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } .side { display: none; } }
+  .setting.health { flex-wrap: wrap; }
+  .health .row { flex-basis: 100%; flex-wrap: wrap; }
 </style>

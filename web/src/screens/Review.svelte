@@ -1,6 +1,7 @@
 <script>
   import { t, tn } from '../lib/i18n.js';
   import ReviewItem from '../lib/ReviewItem.svelte';
+  import ReviewTabs from '../lib/ReviewTabs.svelte';
   import { clearSkipped, KINDS, queue, skipped } from '../lib/review.js';
   import { href, route } from '../lib/router.svelte.js';
   import { app } from '../lib/state.svelte.js';
@@ -33,6 +34,8 @@
     <Segmented label={t('View')} bind:value={mode} options={[{ value: 'list', label: t('List') }, { value: 'one', label: t('One at a time') }]} />
     <Button variant="tonal" icon="wand_stars" onclick={() => (app.autofillOpen = true)}>{t('Fill in automatically')}</Button>
   </header>
+
+  <ReviewTabs current="review" />
 
   <div class="chips">
     <FilterChip selected={kind === 'all'} onclick={() => (kind = 'all')}>{t('All')}</FilterChip>

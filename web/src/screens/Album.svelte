@@ -122,16 +122,16 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="page">
+<div class="page album">
   {#if err}
     <Empty icon="error" title={t('Could not open this album')} text={err}><Button href={href('library')}>{t('Back to the library')}</Button></Empty>
   {:else if !ed}
-    <div class="head"><div class="skeleton" style="width:220px;aspect-ratio:1;border-radius:28px"></div><div class="grow"><div class="skeleton" style="height:48px;width:60%"></div></div></div>
+    <div class="head"><div class="skeleton" style="width:104px;aspect-ratio:1;border-radius:16px"></div><div class="grow"><div class="skeleton" style="height:48px;width:60%"></div></div></div>
   {:else}
     <header class="head">
       <button type="button" class="covbtn" onclick={() => (picker = true)} disabled={app.cfg.readOnly} aria-label={t('Change cover')}>
-        <Cover src={coverSrc} name={title} radius="28px" eager />
-        <span class="covhint"><Icon name="photo_camera" />{t('Change cover')}</span>
+        <Cover src={coverSrc} name={title} radius="var(--cov-r)" eager />
+        <span class="covhint"><Icon name="photo_camera" /><span>{t('Change cover')}</span></span>
       </button>
       <div class="info">
         <div class="nav">
@@ -147,6 +147,7 @@
             </div>
           {/if}
         </div>
+        <div class="row titles">
         <h1>{title}</h1>
         <p class="meta">
           {#if artistFolder}<a href={href('artist', { name: artistFolder })} class="art">{ed.albumVal('albumartist') || artistFolder}</a>{:else}{ed.albumVal('albumartist') || ''}{/if}
@@ -158,8 +159,8 @@
           <Chip tone={lyr === ed.data.tracks.length ? 'ok' : 'neutral'} icon="lyrics">{t('lyrics {s}/{n}', { s: lyr, n: ed.data.tracks.length })}</Chip>
           {#if ed.cover}<Chip tone="primary" icon="image">{t('new cover, not saved yet')}</Chip>{/if}
         </div>
+        </div>
         <div class="row acts">
-          <Button icon="travel_explore" onclick={() => (tab = 'mb')}>{t('Compare with MusicBrainz')}</Button>
           <Button variant="neutral" icon="image" onclick={() => (picker = true)} disabled={app.cfg.readOnly}>{t('Change cover')}</Button>
           <Button variant="neutral" icon="drive_file_move" href={href('organize', { album: ed.data.path })}>{t('Rename files')}</Button>
           {#if app.cfg.replaygain}
@@ -210,7 +211,21 @@
   .meta { color: var(--on-var); }
   .art { color: var(--on); font-weight: 600; }
   .acts { margin-top: 4px; }
+  .titles { gap: 6px 14px; }
+  .covbtn { --cov-r: 28px; }
+  /* A desktop screen: a low header, so that the tracks show without scrolling. */
+  @media (min-width: 841px) {
+    .page.album { gap: 12px; }
+    .head { gap: 16px; align-items: center; padding-top: 0; }
+    .covbtn { width: 104px; --cov-r: 16px; border-radius: 16px; }
+    .covhint { inset: 6px; height: auto; border-radius: 10px; }
+    .covhint span { display: none; }
+    .info { gap: 4px; }
+    h1 { font-size: 28px; }
+    .acts { margin-top: 2px; }
+  }
   @media (max-width: 840px) {
+    .titles { flex-direction: column; align-items: stretch; gap: 10px; }
     .head { flex-direction: column; align-items: stretch; gap: 20px; }
     .covbtn { width: min(280px, 70vw); align-self: center; }
     .covhint { opacity: 1; }

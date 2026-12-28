@@ -2,7 +2,8 @@
 import json
 
 from conftest import JOB_CACHE, MUSIC, reindex
-from edda import lyrics, skald
+from edda import lyrics
+from edda.skald import api as skald
 
 ONE = "Artist A/Album One"
 MP3_1 = f"{ONE}/01 - First.mp3"

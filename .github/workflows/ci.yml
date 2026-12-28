@@ -15,6 +15,7 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: requirements*.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg flac libchromaprint-tools
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: python -m pytest -q
@@ -37,6 +38,7 @@ jobs:
       - run: npm ci
       - run: npm audit --omit=dev
       - run: npm run check
+      - run: npm test
       - run: npm run build
       - name: Every interface text has a Spanish translation
         run: node scripts/i18n.mjs --check

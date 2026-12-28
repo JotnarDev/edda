@@ -23,6 +23,8 @@
   let searchErr = $state('');
   let busy = $state(false);
   let syncing = $state(false);
+  // browsers cannot play AIFF, DSF, WavPack, Monkey's Audio or WMA: no syncing by ear for those
+  const playable = $derived(/\.(mp3|flac|m4a|ogg|opus|wav)$/i.test(track?.file || ''));
   let marked = $state(false); // there are marks that would be lost
   // translation
   let tr = $state(null);
@@ -133,7 +135,7 @@
           <label class="check"><input type="checkbox" bind:checked={instr} /> {t('Instrumental')}</label>
           {#if d?.embedded && !hadFile}<Button variant="text" size="s" onclick={() => (text = d.embedded)}>{t('Use the lyrics inside the tags')}</Button>{/if}
           <span class="grow"></span>
-          {#if !instr && !app.cfg.readOnly && plainLines(text).length}<Button variant="tonal" icon="timer" onclick={() => (syncing = true)}>{t('Sync with the song')}</Button>{/if}
+          {#if !instr && !app.cfg.readOnly && playable && plainLines(text).length}<Button variant="tonal" icon="timer" onclick={() => (syncing = true)}>{t('Sync with the song')}</Button>{/if}
           <Button variant="danger" onclick={() => save(true)} disabled={!hadFile || busy || app.cfg.readOnly}>{t('Remove')}</Button>
           <Button icon="save" onclick={() => save(false)} disabled={!canSave} {busy}>{t('Save')}</Button>
         </div>

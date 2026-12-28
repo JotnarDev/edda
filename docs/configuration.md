@@ -69,6 +69,8 @@ All settings are environment variables; [`.env.example`](../.env.example) docume
 | `GEMINI_API_KEY` / `EDDA_AI_API_KEY` | off | Key for the AI (Gemini's free tier works; a local Ollama needs none) |
 | `EDDA_AI_BASE_URL` / `EDDA_AI_MODEL` | — | OpenAI-compatible endpoint (e.g. `http://ollama:11434/v1`) and model |
 | `EDDA_RENAME_TEMPLATE` | `{albumartist}/{album}/[{disc}-]{track} - {title}` | How **Organize** names folders and files; also set from the interface |
+| `EDDA_GENRE_SPLIT_SLASH` | `false` | Count `Pop/Rock` as two genres; also set from the interface |
+| `EDDA_HEALTH_CHECKS` | `cover,mb,genre,tags,lyrics` | What the health score counts (also `synced`, `photo`, `summary`, `facts`, `logo`); also set from the interface |
 | `EDDA_TRANSLATE_TO` | off | Language to translate lyrics into (`es`, `de`, `pt-BR`…), saved as `Song.<lang>.lrc` |
 | `EDDA_SKALD` | `false` | Turn on the Skald integration (see below) |
 | `NAVIDROME_URL` / `_USER` / `_PASSWORD` | off | Navidrome connection; easier from **Settings** in the interface |
@@ -97,7 +99,8 @@ With `EDDA_AUTH=proxy` the header is only believed from `EDDA_TRUSTED_PROXIES`; 
   environment variable wins and is shown locked.
 - **Skald** (Android player): with `EDDA_SKALD=true`, endpoints under `/api/skald/*` for artist info, logo,
   discography, lyrics translations, genre images and the playlists for its home screen, and logo previews sized
-  like Skald's. Give Skald an `EDDA_API_TOKEN`.
+  like Skald's, and the “About” tab of each album (Wikipedia intro and a fun fact from the AI). Off, none of it
+  runs; what was saved stays. Give Skald an `EDDA_API_TOKEN`.
 - **External lyrics job**: `LYRICS_JOB_CACHE` can point to the JSON cache of a job that knows which songs are
   instrumental. Not needed: Edda marks instrumentals itself when LRCLIB says so.
 

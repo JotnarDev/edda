@@ -96,7 +96,7 @@
     {#if d.unmatched.length}
       <p class="small muted foot">{t('In your library but not matched with MusicBrainz:')}
         {#each d.unmatched as a, i (a.path)}{i ? ', ' : ''}<a href={href('album', { path: a.path, tab: 'mb' })}>{a.album}</a>{/each}.
-        {t('“Compare with MusicBrainz” on the album writes its IDs so it matches.')}</p>
+        {t('The MusicBrainz tab of the album writes its IDs so it matches.')}</p>
     {/if}
   {/if}
 </section>

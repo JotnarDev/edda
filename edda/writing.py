@@ -4,15 +4,16 @@ import shutil
 import time
 import uuid
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from . import tags as tagio
 from .config import COVERS_BAK
 from .covers import fetch_image, folder_images, has_cover, normalize_image, write_cover
+from .formats import open_file
 from .library import FIELDS, refresh_album_in_index
 from .navidrome import rescan_after_save
-from .paths import audio_files, rel, safe
+from .paths import audio_files, disc_dirs, rel, safe
 from .store import _lock, log_entry
 
 router = APIRouter()
@@ -64,7 +65,7 @@ def write_album(req: SaveRequest) -> dict:
         for ch in req.changes:
             f = safe(ch.file)
             try:
-                m = mutagen.File(f, easy=True)
+                m = open_file(f)
                 if m is None:
                     raise ValueError("unsupported file")
                 if m.tags is None:
@@ -73,34 +74,42 @@ def write_album(req: SaveRequest) -> dict:
                 for k, v in ch.tags.items():
                     if k not in FIELDS:
                         continue
-                    old = m.tags.get(k)
-                    before[k] = "; ".join(old) if old else ""
-                    v = (v or "").strip()
-                    if v:
-                        m.tags[k] = [x.strip() for x in v.split(";")] if k in ("genre", "artist") else v
-                    elif k in m.tags:
-                        del m.tags[k]
-                m.save()
+                    old = tagio.values(m, k)
+                    if (v or "").strip() == tagio.join(old):
+                        continue  # untouched: rewriting it could split or join what is there
+                    before[k] = old
+                    tagio.put(m, k, tagio.split(k, v))
+                if before:
+                    tagio.save(m, f)
                 # Logged as soon as the tags are on disk: if the cover fails, they can still be undone.
                 done = {"file": ch.file, "before": before, "had_cover": None}
                 entry["files"].append(done)
                 if img:
                     had = has_cover(f)
-                    write_cover(f, img, mime, COVERS_BAK / entry["id"])
+                    done["pics"] = write_cover(f, img, mime, COVERS_BAK / entry["id"])
                     done["had_cover"] = had
                 written += 1
             except Exception as e:
                 errors.append(f"{ch.file}: {e}")
         if img:  # replace cover.*/folder.*/front.* too, or Navidrome keeps showing the old one
-            old = folder_images(folder)
-            if old:
-                bak = COVERS_BAK / entry["id"] / "folder"
-                bak.mkdir(parents=True, exist_ok=True)
+            moved, added = [], []
+            for d in [folder, *disc_dirs(folder)]:
+                old = folder_images(d)
+                if not old:
+                    continue
                 for o in old:
-                    shutil.move(o, bak / o.name)
-                new = folder / ("cover.png" if mime == "image/png" else "cover.jpg")
+                    name = o.relative_to(folder).as_posix()
+                    bak = COVERS_BAK / entry["id"] / "folder" / name
+                    bak.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(o, bak)
+                    moved.append(name)
+                new = d / ("cover.png" if mime == "image/png" else "cover.jpg")
                 new.write_bytes(img)
-                entry["folder"] = {"moved": [o.name for o in old], "written": new.name}
+                added.append(new.relative_to(folder).as_posix())
+            if added:
+                entry["folder"] = {"moved": moved, "written": added[0]}
+                if added[1:]:
+                    entry["folder"]["also"] = added[1:]
         log_entry(entry)
     refresh_album_in_index(req.album)
     return {"written": written, "errors": errors, "history_id": entry["id"]}

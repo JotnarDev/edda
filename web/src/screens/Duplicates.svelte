@@ -1,17 +1,20 @@
 <script>
   import { api, post } from '../lib/api.js';
-  import { fmtNum, t, tn } from '../lib/i18n.js';
+  import { fmtNum, t, tn, tServer } from '../lib/i18n.js';
   import { href } from '../lib/router.svelte.js';
   import { app, fail, refresh, toast } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
   import Chip from '../lib/ui/Chip.svelte';
   import Cover from '../lib/ui/Cover.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import Tabs from '../lib/ui/Tabs.svelte';
+  import SongDuplicates from './SongDuplicates.svelte';
   import { coverUrl } from '../lib/util.js';
 
   let data = $state(null);
   let keep = $state({}); // group's best path -> the path chosen to stay
   let busy = $state('');
+  let tab = $state('albums');
 
   async function load() {
     try { data = await api('/api/duplicates'); } catch (e) { fail(e); data = { groups: [], trash: { files: 0 } }; }
@@ -26,17 +29,21 @@
     if (!window.confirm(ask)) return;
     busy = g.best;
     try {
-      await post('/api/duplicates/remove', { keep: stays, remove: others });
-      toast(tn(others.length, '{n} copy set aside.', '{n} copies set aside.'));
+      const r = await post('/api/duplicates/remove', { keep: stays, remove: others });
+      toast([tn(others.length, '{n} copy set aside.', '{n} copies set aside.'), ...(r.errors || []).map(tServer)].join(' '));
       await Promise.all([load(), refresh()]);
     } catch (e) { fail(e); load(); } finally { busy = ''; }
   }
 </script>
 
 <div class="page">
-  <header class="page-head"><div class="grow"><h1>{t('Duplicates')}</h1><p>{t('Albums you have more than once. Pick the copy to keep; the others are set aside, not deleted.')}</p></div></header>
+  <header class="page-head"><div class="grow"><h1>{t('Duplicates')}</h1><p>{t('Albums and songs you have more than once. Pick the copy to keep; the others are set aside, not deleted.')}</p></div></header>
 
-  {#if !data}
+  <Tabs items={[{ id: 'albums', label: t('Albums') }, { id: 'songs', label: t('Songs') }]} bind:value={tab} />
+
+  {#if tab === 'songs'}
+    <SongDuplicates />
+  {:else if !data}
     <div class="skeleton" style="height:180px"></div>
   {:else}
     {#each data.groups as g (g.best)}

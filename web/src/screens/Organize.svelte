@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { api, post } from '../lib/api.js';
   import { fmtNum, t, tn, tServer } from '../lib/i18n.js';
   import { href, route } from '../lib/router.svelte.js';
@@ -56,8 +56,16 @@
     }, 350);
   });
 
-  function insert(field) {
-    tpl = tpl.replace(/\/?$/, '') + (tpl.endsWith('/') || !tpl ? '' : ' ') + `{${field}}`;
+  let box = $state();
+  /** A chip goes where the cursor is, replacing the selection; the cursor ends up after it. */
+  async function insert(text) {
+    const from = box.selectionStart ?? tpl.length, to = box.selectionEnd ?? from;
+    // added at the very end, a field right after another one gets a space between them
+    const gap = text.startsWith('{') && from === tpl.length && tpl.endsWith('}') ? ' ' : '';
+    tpl = tpl.slice(0, from) + gap + text + tpl.slice(to);
+    await tick();
+    box.focus();
+    box.setSelectionRange(from + gap.length + text.length, from + gap.length + text.length);
   }
 
   async function check() {
@@ -123,12 +131,12 @@
       {#if info && !info.locked}<Button variant="tonal" size="s" icon="save" busy={savingTpl} disabled={!dirty || !!tplErr || app.cfg.readOnly} onclick={saveTpl}>{t('Save as default')}</Button>{/if}
     </div>
     <label class="field"><span class="sr">{t('Template')}</span>
-      <input class={['mono', { bad: tplErr }]} bind:value={tpl} spellcheck="false" autocomplete="off" disabled={!info} aria-invalid={!!tplErr} />
+      <input class={['mono', { bad: tplErr }]} bind:value={tpl} bind:this={box} spellcheck="false" autocomplete="off" disabled={!info} aria-invalid={!!tplErr} />
     </label>
     {#if info}
       <div class="fields">
-        {#each info.fields as f (f)}<button type="button" class="fchip" onclick={() => insert(f)}>{'{' + f + '}'}</button>{/each}
-        <button type="button" class="fchip" onclick={() => (tpl += '/')}>/</button>
+        {#each info.fields as f (f)}<button type="button" class="fchip" onclick={() => insert(`{${f}}`)}>{'{' + f + '}'}</button>{/each}
+        <button type="button" class="fchip" onclick={() => insert('/')}>/</button>
       </div>
       <p class="tiny muted help">{t('Up to the last “/” is the album folder, the rest is the file name. A part in [brackets] disappears when a field inside it is empty, e.g. [{disc}-] only shows on albums with several discs.')}</p>
       {#if info.locked}<p class="tiny muted"><Icon name="lock" size={14} /> {t('Set by {env}.', { env: 'EDDA_RENAME_TEMPLATE' })}</p>{/if}
@@ -186,10 +194,10 @@
                 <span class="n ellipsis">{moves ? p.to : p.album}</span>
                 <span class="s">
                   {#if p.conflict}<span class="err">{tServer(p.conflict)}</span>
-                  {:else}{[moves ? `${t('from')} ${p.album}` : t('same folder'), p.files.length ? tn(p.files.length, '{n} file renamed', '{n} files renamed') : ''].filter(Boolean).join(' · ')}{/if}
+                  {:else}{[moves ? `${t('from')} ${p.album}` : t('same folder'), p.files.length ? tn(p.files.length, '{n} file renamed', '{n} files renamed') : '', p.extras?.length ? tn(p.extras.length, '{n} other file moved', '{n} other files moved') : ''].filter(Boolean).join(' · ')}{/if}
                 </span>
               </span>
-              {#if p.files.length}
+              {#if p.files.length || p.extras?.length}
                 <button type="button" class="more" aria-expanded={open.has(p.album)} aria-label={t('Show files')} onclick={() => (open = toggle(open, p.album))}>
                   <Icon name={open.has(p.album) ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
                 </button>
@@ -200,6 +208,9 @@
                 {#each p.files as f (f.from)}
                   <li><span class="was ellipsis">{f.from}</span><Icon name="arrow_forward" size={14} /><span class="new ellipsis">{f.to}</span>
                     <span class="tiny muted" title={f.sidecars.map((x) => x[1]).join('\n')}>{f.sidecars.length ? '+' + f.sidecars.length : ''}</span></li>
+                {/each}
+                {#each p.extras || [] as [from, to] (from)}
+                  <li><span class="was ellipsis">{from}</span><Icon name="arrow_forward" size={14} /><span class="new ellipsis">{to}</span><span></span></li>
                 {/each}
               </ul>
             {/if}

@@ -38,6 +38,8 @@ def _lines() -> list[bytes]:
 
 
 def log_entry(entry: dict):
+    from .changes import record  # here: it reads files through modules that log through this one
+    record(entry)
     with HISTORY.open("a+b") as h:
         if h.seek(0, os.SEEK_END):
             h.seek(-1, os.SEEK_END)

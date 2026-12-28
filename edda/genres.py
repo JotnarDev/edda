@@ -17,30 +17,42 @@ import uuid
 import zlib
 from urllib.parse import quote
 
-import mutagen
 from fastapi import APIRouter, HTTPException, Request
 from PIL import Image
 from pydantic import BaseModel
 
-from . import config
+from . import config, settings
 from .caching import cached_file
 from .covers import cover_bytes, fetch_image, normalize_image
+from .formats import open_file
 from .library import _index, refresh_album_in_index
 from .paths import audio_files, safe
 from .store import _lock, log_entry
+from .tags import save as save_tags
+from .text import fold
 
 router = APIRouter()
-_meta_lock = threading.Lock()
+_meta_lock = threading.RLock()  # genre_list() takes it too, also from a holder
 
 
 def key(name: str) -> str:
-    """Same key for spellings of one genre: "Hip-Hop", "hip hop" and "HipHop" -> "hiphop"."""
+    """Same key for spellings of one genre: "Hip-Hop", "hip hop" and "HipHop" -> "hiphop". Also the image file name."""
+    return fold(name, ampersand="").replace("/", "-")
+
+
+def _ascii_key(name: str) -> str:
+    """The key of 0.1.0, which dropped every letter outside ASCII."""
     s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().casefold()
     return re.sub(r"[^a-z0-9]+", "", s) or name.casefold().strip()
 
 
-def split(value: str) -> list:
-    return [g.strip() for g in re.split(r"[;/]", value or "") if g.strip()]
+def separators() -> str:
+    """";" separates genres. "/" is part of names such as "Pop/Rock" unless the setting says otherwise."""
+    return "[;/]" if settings.get("genre_split_slash") else ";"
+
+
+def split(value: str, sep: str) -> list:
+    return [g.strip() for g in re.split(sep, value or "") if g.strip()]
 
 
 def _dir():
@@ -116,8 +128,9 @@ def _is_mosaic(k: str, m: dict, img) -> bool:
 def collect() -> list:
     """Every genre spelling in the index, with its albums."""
     found: dict = {}
+    sep = separators()
     for a in _index["albums"]:
-        for g in split(a.get("genre", "")):
+        for g in split(a.get("genre", ""), sep):
             e = found.setdefault(g, {"name": g, "albums": [], "artists": set(), "tracks": 0})
             e["albums"].append(a)
             e["artists"].add(a.get("albumartist") or a.get("artist") or "")
@@ -125,9 +138,30 @@ def collect() -> list:
     return list(found.values())
 
 
+def _move_old_keys(spellings: list):
+    """Colours, names and images saved under a 0.1.0 key follow the genre to its new one, unless another genre
+    still answers to the old key: then they are that one's."""
+    taken = {key(e["name"]) for e in spellings}
+    with _meta_lock:
+        meta, changed = read_meta(), False
+        for e in spellings:
+            new, old = key(e["name"]), _ascii_key(e["name"])
+            if new == old or old in taken or "/" in old or new in meta or _image_path(new):
+                continue
+            image = _image_path(old)
+            if image:
+                image.rename(_dir() / f"{new}{image.suffix}")
+            if old in meta:
+                meta[new] = meta.pop(old)
+                changed = True
+        if changed:
+            _write_meta(meta)
+
+
 def genre_list() -> dict:
-    meta = read_meta()
     spellings = collect()
+    _move_old_keys(spellings)
+    meta = read_meta()
     groups: dict = {}
     for e in spellings:
         groups.setdefault(key(e["name"]), []).append(e)
@@ -282,8 +316,9 @@ def mosaics_to_cards():
     """Removes the images made from covers, so those genres show the card (colour, name and a cover) instead."""
     n = 0
     with _meta_lock:
+        genres = genre_list()["genres"]  # first: it may move saved entries to new keys
         meta = read_meta()
-        for g in genre_list()["genres"]:
+        for g in genres:
             p = _image_path(g["key"])
             if g["mosaic"] and p:
                 p.unlink()
@@ -305,7 +340,8 @@ def rename(req: GenreRename):
     if not to or not olds or ";" in to:
         raise HTTPException(400, "give the genres to change and one new name")
     olds_cf = {n.casefold() for n in olds}
-    albums = [a for a in _index["albums"] if any(g.casefold() in olds_cf for g in split(a.get("genre", "")))]
+    sep = separators()
+    albums = [a for a in _index["albums"] if any(g.casefold() in olds_cf for g in split(a.get("genre", ""), sep))]
     written, errors, ids = 0, [], []
     with _lock:
         for a in albums:
@@ -313,20 +349,20 @@ def rename(req: GenreRename):
                      "kind": "genre", "what": f"genre {', '.join(sorted(olds))} → {to}", "files": []}
             for f in audio_files(safe(a["path"])):
                 try:
-                    m = mutagen.File(f, easy=True)
+                    m = open_file(f)
                     if m is None or m.tags is None or "genre" not in m.tags:
                         continue
                     old = [str(x) for x in m.tags["genre"]]
                     new = []
-                    for g in (x for v in old for x in split(v)):
+                    for g in (x for v in old for x in split(v, sep)):
                         g = to if g.casefold() in olds_cf else g
                         if g.casefold() not in (n.casefold() for n in new):
                             new.append(g)
                     if new == old:
                         continue
                     m.tags["genre"] = new
-                    m.save()
-                    entry["files"].append({"file": str(f.relative_to(config.MUSIC)), "before": {"genre": "; ".join(old)}})
+                    save_tags(m, f)
+                    entry["files"].append({"file": str(f.relative_to(config.MUSIC)), "before": {"genre": old}})
                     written += 1
                 except Exception as e:
                     errors.append(f"{f.name}: {e}")

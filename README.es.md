@@ -57,14 +57,19 @@ Descárgalas de LRCLIB o sincronízalas tú, tocando cada línea mientras suena.
 
 <img src="docs/screenshots/es-sync.webp" alt="Letras que siguen la canción" width="800">
 
+### Miles de álbumes, una sola tabla
+
+Una fila por canción. Ordena, filtra por formato, calidad, año, género o compositor, selecciona muchas y edítalas a
+la vez. Revisas cada cambio antes de que se escriba. Pulsa `?` para ver los atajos de teclado.
+
 ### Deshaz cualquier cosa, incluso semanas después
 
 Etiquetas, carátulas, letras, nombres: el historial guarda lo que había antes.
 
 <img src="docs/screenshots/es-history.webp" alt="Deshaz cualquier cosa, incluso semanas después" width="800">
 
-Además: edición en lote con vista de diferencias, limpieza de géneros, discografías con lo que te falta, duplicados,
-ReplayGain, playlists de Navidrome, MP3 · FLAC · M4A · Ogg · Opus, pensada para el escritorio, en inglés y español.
+Además: edición en lote con vista de diferencias, limpieza de géneros, discografías con lo que te falta, duplicados, revisión de archivos dañados,
+ReplayGain, playlists de Navidrome, MP3 · FLAC · M4A · Ogg · Opus · WAV · AIFF · DSF · WavPack · APE · WMA, pensada para el escritorio, en inglés y español.
 
 <sub>Las carátulas de las imágenes pertenecen a sus dueños y se muestran solo para ilustrar cómo funciona Edda.</sub>
 
