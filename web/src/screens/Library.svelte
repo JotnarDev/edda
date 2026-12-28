@@ -66,8 +66,22 @@
     io.observe(sentinel);
     return () => io.disconnect();
   });
+  // the mark on a cover: shape and text, not only colour
+  const MARK = $derived({ bad: { icon: 'error', text: t('Tag problems') }, warn: { icon: 'warning', text: t('Missing cover, MusicBrainz or lyrics') } });
   const status = (a) => (a.problems.some((p) => p !== 'no cover') ? 'bad' : a.problems.length || !a.mbid || !lyFull(a) ? 'warn' : 'ok');
 </script>
+
+<!-- icons: error warning -->
+{#snippet legend()}
+  <p class="legend small muted">
+    {#each ['warn', 'bad'] as s (s)}<span><span class="st {s}" aria-hidden="true"><Icon name={MARK[s].icon} size={14} fill /></span>{MARK[s].text}</span>{/each}
+  </p>
+{/snippet}
+
+{#snippet mark(a)}
+  {const s = $derived(status(a))}
+  {#if s !== 'ok'}<span class="st {s}" role="img" aria-label={MARK[s].text} title={MARK[s].text}><Icon name={MARK[s].icon} size={14} fill /></span>{/if}
+{/snippet}
 
 <div class="page">
   <header class="page-head">
@@ -101,24 +115,26 @@
   {:else if !items.length}
     <Empty icon="search_off" title={t('Nothing matches.')} text={t('Try another word or filter.')} />
   {:else if view === 'grid'}
+    {@render legend()}
     <div class={['grid', {compact}]}>
       {#each items.slice(0, shown) as a (a.path)}
         <a class="alb" onclick={remember} href={href('album', { path: a.path })} title={a.problems.map(tServer).join(', ')}>
           <div class="cw"><Cover src={coverUrl(a.first, 300, a.cv)} name={a.album} radius="20px" />
-            <span class="st {status(a)}" aria-hidden="true"></span></div>
+            {@render mark(a)}</div>
           <span class="n ellipsis">{a.album}</span>
           <span class="s ellipsis">{a.albumartist || a.artist}{a.date ? ' · ' + a.date : ''}</span>
         </a>
       {/each}
     </div>
   {:else}
+    {@render legend()}
     <div class={['card tight list', {compact}]}>
       {#each items.slice(0, shown) as a (a.path)}
         <a class="li" onclick={remember} href={href('album', { path: a.path })}>
           <Cover src={coverUrl(a.first, 96, a.cv)} name={a.album} size={compact ? 28 : 48} radius={compact ? '6px' : '12px'} />
           <span class="t"><span class="n">{a.album}</span><span class="s">{a.albumartist || a.artist}{a.date ? ' · ' + a.date : ''} · {tn(a.tracks, '{n} track', '{n} tracks')}</span></span>
           <span class="probs small">{#each a.problems.slice(0, 2) as p (p)}<span class="pr">{tServer(p)}</span>{/each}</span>
-          <span class="st {status(a)}" aria-hidden="true"></span>
+          {@render mark(a)}
         </a>
       {/each}
     </div>
@@ -142,11 +158,12 @@
   .alb:hover .cw :global(.cov) { transform: translateY(-3px); border-radius: 28px !important; box-shadow: var(--shadow); }
   .n { font-weight: 600; font-size: 14px; }
   .s { font-size: 13px; color: var(--on-var); }
-  .st { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-  .cw .st { position: absolute; right: 10px; bottom: 10px; box-shadow: 0 0 0 3px var(--bg); }
-  .st.ok { display: none; }
-  .st.warn { background: var(--warn); }
-  .st.bad { background: var(--bad); }
+  .st { width: 22px; height: 22px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+  .cw .st { position: absolute; right: 8px; bottom: 8px; box-shadow: 0 0 0 2px var(--bg); }
+  .st.warn { background: var(--warn-c); color: var(--warn); }
+  .st.bad { background: var(--bad-c); color: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: -8px 0; }
+  .legend > span { display: inline-flex; align-items: center; gap: 6px; }
   .list { padding: 8px; }
   .grid.compact { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px 10px; }
   .grid.compact .cw { margin-bottom: 4px; }
