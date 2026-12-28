@@ -100,7 +100,7 @@ def undo(hid: str):
             f = safe(fe["file"])
             m = mutagen.File(f, easy=True)
             tagio.restore(m, fe["before"])
-            m.save()
+            tagio.save(m, f)
             bak = COVERS_BAK / hid / (f.name + ".img")
             if e.get("cover") and bak.exists():
                 data = bak.read_bytes()

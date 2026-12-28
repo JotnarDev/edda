@@ -19,6 +19,7 @@ from PIL import Image
 from .caching import cached_bytes, cached_file
 from .config import FOLDER_COVER_NAMES, IMAGES, MAX_COVER, THUMBS, UA
 from .paths import safe
+from .tags import save_id3
 
 router = APIRouter()
 MAX_REDIRECTS = 5
@@ -57,7 +58,7 @@ def _set_picture(f: Path, img: bytes | None, mime: str = ""):
         id3.delall("APIC")
         if img:
             id3.add(APIC(encoding=3, mime=mime, type=3, desc="Cover", data=img))
-        id3.save(f)
+        save_id3(id3, f)
         return
     if ext not in (".flac", ".m4a", *OGG):
         raise ValueError(f"cannot write a cover into {ext} files")

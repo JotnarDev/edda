@@ -16,6 +16,7 @@ from .library import refresh_album_in_index
 from .navidrome import rescan_after_save
 from .paths import audio_files, rel, safe
 from .store import _lock, log_entry
+from .tags import save_id3
 
 router = APIRouter()
 KEYS = ("replaygain_track_gain", "replaygain_track_peak", "replaygain_album_gain", "replaygain_album_peak")
@@ -60,7 +61,7 @@ def write_gain(f: Path, values: dict):
         for k, v in values.items():
             if v is not None:
                 id3.add(TXXX(encoding=3, desc=k, text=[v]))
-        id3.save(f)
+        save_id3(id3, f)
         return
     m = MP4(f) if ext == ".m4a" else mutagen.File(f)
     if m.tags is None:

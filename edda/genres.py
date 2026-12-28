@@ -28,6 +28,7 @@ from .covers import cover_bytes, fetch_image, normalize_image
 from .library import _index, refresh_album_in_index
 from .paths import audio_files, safe
 from .store import _lock, log_entry
+from .tags import save as save_tags
 
 router = APIRouter()
 _meta_lock = threading.Lock()
@@ -325,7 +326,7 @@ def rename(req: GenreRename):
                     if new == old:
                         continue
                     m.tags["genre"] = new
-                    m.save()
+                    save_tags(m, f)
                     entry["files"].append({"file": str(f.relative_to(config.MUSIC)), "before": {"genre": old}})
                     written += 1
                 except Exception as e:

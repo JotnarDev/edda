@@ -80,7 +80,7 @@ def write_album(req: SaveRequest) -> dict:
                     before[k] = old
                     tagio.put(m, k, tagio.split(k, v))
                 if before:
-                    m.save()
+                    tagio.save(m, f)
                 # Logged as soon as the tags are on disk: if the cover fails, they can still be undone.
                 done = {"file": ch.file, "before": before, "had_cover": None}
                 entry["files"].append(done)
