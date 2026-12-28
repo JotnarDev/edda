@@ -48,7 +48,9 @@ def read_tags(f: Path) -> dict:
     length = round(m.info.length) if m is not None and getattr(m, "info", None) else None
     bitrate = getattr(getattr(m, "info", None), "bitrate", None)
     return {"file": rel(f), "name": f.name, "length": length, "writable": os.access(f, os.W_OK),
-            "bitrate": round(bitrate / 1000) if bitrate else None, "cover": has_cover(f), "tags": tags}
+            "bitrate": round(bitrate / 1000) if bitrate else None, "cover": has_cover(f), "tags": tags,
+            "rate": getattr(getattr(m, "info", None), "sample_rate", None),
+            "bits": getattr(getattr(m, "info", None), "bits_per_sample", None) or None}
 
 
 def track_order(t: dict):
@@ -115,7 +117,7 @@ def album_entry(folder: Path, aud: list) -> dict:
         ly[state or "none"] += 1
     tr = translation_lang()
     ly["tr"] = sum(1 for f, (_, names) in zip(aud, states, strict=True) if f"{Path(f).stem}.{tr}.lrc" in names) if tr else 0
-    return {"ly": ly,
+    entry = {"ly": ly,
         "path": rel(folder), "folder": folder.name, "first": tracks[0]["file"],
         "artist": folder.parent.name if folder.parent != MUSIC else "",
         "album": t0.get("album", folder.name), "albumartist": t0.get("albumartist", ""),
@@ -128,6 +130,9 @@ def album_entry(folder: Path, aud: list) -> dict:
         "dm": folder_mtime(folder),
         "am": newest(folder / f for f in aud),
     }
+    from .tracks import note  # here: tracks reads through this module
+    note(entry, tracks, states)
+    return entry
 
 
 _index_lock = threading.Lock()
@@ -176,6 +181,8 @@ def build_index(full: bool = True):
             tmp.replace(DATA / "index.json")  # never half a cache: rebuilding it takes minutes on a NAS
         except OSError:
             pass
+        from .tracks import persist
+        persist()
 
 
 def watch_library():

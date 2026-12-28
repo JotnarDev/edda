@@ -46,6 +46,7 @@ from . import (
     skald,
     songs,
     store,
+    tracks,
     translation,
     writing,
 )
@@ -100,7 +101,7 @@ app.middleware("http")(auth.guard)
 app.middleware("http")(headers.add_headers)  # added last, so it also covers what the guard answers
 for module in (auth, library, covers, writing, history, historydetail, artists, lyrics, logos, skald, musicbrainz, ai, autofill,
                translation, dashboard, genres, navidrome, settings, organize, batch, arrivals,
-               duplicates, replaygain, acoustid, notify, servers, nfo, backup, digital, audio, integrity, songs):
+               duplicates, replaygain, acoustid, notify, servers, nfo, backup, digital, audio, integrity, songs, tracks):
     app.include_router(module.router)
 
 
