@@ -14,10 +14,12 @@
   import Logo from '../lib/ui/Logo.svelte';
   import Player from './Player.svelte';
   import Search from './Search.svelte';
+  import Shortcuts from './Shortcuts.svelte';
   import { player } from '../lib/player.svelte.js';
   import Toasts from './Toasts.svelte';
 
   let { children } = $props();
+  let helping = $state(false); // the list of keyboard shortcuts
   let searching = $state(false); // phone: the search field replaces the top bar
 
   const reviewCount = $derived.by(() => {
@@ -137,6 +139,7 @@
       <span class="wide">
         <Button variant="neutral" icon="refresh" title={t('Rescan the library')} onclick={rescan}><span class="lbl">{t('Rescan')}</span></Button>
         <Button variant="tonal" icon="wand_stars" onclick={() => (app.autofillOpen = true)}>{t('Fill in automatically')}</Button>
+        <Button variant="neutral" title={t('Keyboard shortcuts')} onclick={() => (helping = true)}>?<span class="lbl">{t('Shortcuts')}</span></Button>
       </span>
       {#if app.me.auth === 'password'}<IconButton icon="logout" label={t('Log out')} onclick={logout} />{/if}
     </header>
@@ -156,6 +159,7 @@
     </button>
   </nav>
   <Player />
+  <Shortcuts bind:open={helping} />
   <Toasts />
 </div>
 
