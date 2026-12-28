@@ -159,6 +159,15 @@ def open_file(f):
     return mutagen.File(f, easy=True)
 
 
+LOSSLESS = {".flac", ".wav", ".aiff", ".aif", ".dsf", ".wv", ".ape"}
+
+
+def is_lossless(f, info) -> bool:
+    """By the extension, or by the codec where the container holds both kinds (ALAC in M4A, WMA Lossless)."""
+    return (Path(f).suffix.lower() in LOSSLESS or getattr(info, "codec", "") == "alac"
+            or "Lossless" in getattr(info, "codec_name", ""))
+
+
 def open_id3(f) -> ID3:
     """The ID3 tag of an MP3, WAV, AIFF or DSF file; an empty one, ready to be saved, when it has none."""
     ext = Path(f).suffix.lower()

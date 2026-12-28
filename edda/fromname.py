@@ -10,7 +10,9 @@ from .textops import TIMEOUT, BadPattern
 
 # template field -> the tag it fills (None: matched, but it is not a tag)
 TAGS = {"albumartist": "albumartist", "artist": "artist", "album": "album", "title": "title", "track": "tracknumber",
-        "disc": "discnumber", "year": "date", "originalyear": "originaldate", "genre": "genre"}
+        "disc": "discnumber", "year": "date", "originalyear": "originaldate", "genre": "genre", "composer": "composer",
+        "discsubtitle": "discsubtitle", "releasetype": "musicbrainz_albumtype", "catalognumber": "catalognumber",
+        "format": None, "quality": None}
 _SHAPES = {"track": r"\d+", "disc": r"\d+", "year": r"\d{4}", "originalyear": r"\d{4}"}
 _TOKEN = re.compile(r"(\{\w+\}|\[|\])")
 

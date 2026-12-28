@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from . import arrivals, settings
 from .config import AUDIO, MUSIC
-from .formats import open_file
+from .formats import is_lossless, open_file
 from .library import _index, _index_lock, album_entry, track_order
 from .navidrome import rescan_after_save
 from .paths import audio_files, disc_dirs, disc_number, rel, safe
@@ -28,7 +28,10 @@ from .store import _lock, history_entries, log_entry, rewrite_history
 router = APIRouter()
 
 DEFAULT_TEMPLATE = "{albumartist}/{album}/[{disc}-]{track} - {title}"
-FIELDS = ("albumartist", "artist", "album", "title", "track", "disc", "year", "originalyear", "genre")
+FIELDS = ("albumartist", "artist", "album", "title", "track", "disc", "year", "originalyear", "genre", "composer",
+          "discsubtitle", "releasetype", "catalognumber", "format", "quality")
+_FORMATS = {"aif": "AIFF", "wv": "WavPack", "opus": "Opus"}
+_BITRATES = (64, 96, 128, 160, 192, 224, 256, 320)
 _FIELD = re.compile(r"\{(\w+)\}")
 _BAD = re.compile(r'[<>"|?*\x00-\x1f]')
 MAX_PART = 120  # characters per folder or file name
@@ -76,7 +79,36 @@ def _num(v: str) -> int | None:
         return None
 
 
-def track_fields(f: Path, tags: dict, multi_disc: bool) -> dict:
+def _format(f: Path, info) -> str:
+    ext = f.suffix.lower().lstrip(".")
+    if ext == "m4a":
+        return "ALAC" if getattr(info, "codec", "") == "alac" else "AAC"
+    return _FORMATS.get(ext, ext.upper())
+
+
+def _quality(f: Path, info) -> str:
+    """"24bit 96kHz" without loss, "DSD64", or the bitrate; empty when the file does not say."""
+    rate = getattr(info, "sample_rate", 0) or 0
+    bits = getattr(info, "bits_per_sample", 0) or 0
+    if f.suffix.lower() == ".dsf":
+        return f"DSD{round(rate / 44100)}" if rate else ""
+    if is_lossless(f, info):
+        return " ".join(x for x in (f"{bits}bit" if bits else "", f"{rate / 1000:g}kHz" if rate else "") if x)
+    if str(getattr(info, "bitrate_mode", "")).endswith("VBR"):
+        return "VBR"  # its average differs on every track, and an album is one folder
+    kbps = (getattr(info, "bitrate", 0) or 0) / 1000
+    if not kbps:
+        return ""
+    near = min(_BITRATES, key=lambda b: abs(b - kbps))
+    return f"{near if abs(near - kbps) <= near * 0.06 else round(kbps)}kbps"
+
+
+def _release_type(tags: dict) -> str:
+    kinds = [str(v).strip() for v in tags.get("musicbrainz_albumtype") or []]
+    return ", ".join("EP" if k.lower() == "ep" else k[:1].upper() + k[1:] for k in kinds if k)
+
+
+def track_fields(f: Path, tags: dict, multi_disc: bool, info=None) -> dict:
     track, disc = _num(_first(tags, "tracknumber")), _num(_first(tags, "discnumber"))
     artist = _first(tags, "artist")
     return {
@@ -89,6 +121,12 @@ def track_fields(f: Path, tags: dict, multi_disc: bool) -> dict:
         "year": _first(tags, "date")[:4],
         "originalyear": (_first(tags, "originaldate") or _first(tags, "date"))[:4],
         "genre": _first(tags, "genre"),
+        "composer": ", ".join(str(v).strip() for v in tags.get("composer") or []),
+        "discsubtitle": _first(tags, "discsubtitle"),
+        "releasetype": _release_type(tags),
+        "catalognumber": _first(tags, "catalognumber"),
+        "format": _format(f, info),
+        "quality": _quality(f, info),
     }
 
 
@@ -133,11 +171,12 @@ def plan_album(path: str, tpl: str) -> dict:
     if not folder.is_dir():
         raise HTTPException(404, f"folder not found: {path}")
     files = audio_files(folder)
-    tags = {}
+    tags, infos = {}, {}
     for f in files:
         try:
             m = open_file(f)
             tags[f] = dict(m.tags or {}) if m is not None else {}
+            infos[f] = m.info if m is not None else None
         except Exception:
             tags[f] = {}
     discs = {_num(_first(t, "discnumber")) for t in tags.values()} - {None}
@@ -152,7 +191,7 @@ def plan_album(path: str, tpl: str) -> dict:
     order = sorted(files, key=lambda f: track_order({"tags": {k: _first(tags[f], k) for k in ("discnumber", "tracknumber")},
                                                      "name": f.name}))
     for f in order:
-        target = render(tpl, track_fields(f, tags[f], multi))
+        target = render(tpl, track_fields(f, tags[f], multi, infos.get(f)))
         d, name = target.rsplit("/", 1)
         dirs.add(d)
         rows.append({"from": f.relative_to(folder).as_posix(), "to": name + f.suffix, "dir": d})

@@ -135,7 +135,7 @@
         </div>
         {#if naming}
           <input class="input" bind:value={template} aria-label={t('Template')} spellcheck="false" />
-          <span class="small muted">{'{albumartist} {artist} {album} {title} {track} {disc} {year} {originalyear} {genre}'}</span>
+          <span class="small muted">{'{albumartist} {artist} {album} {title} {track} {disc} {year} {originalyear} {genre} {composer} {discsubtitle} {releasetype} {catalognumber}'}</span>
           <label class="check small"><input type="checkbox" bind:checked={onlyEmpty} />{t('Only where it is empty')}</label>
         {/if}
       </div>
