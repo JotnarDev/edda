@@ -2,10 +2,12 @@
   import { onMount, untrack } from 'svelte';
   import { api } from '../lib/api.js';
   import { t, tn } from '../lib/i18n.js';
+  import { MEDIA, mediaKinds } from '../lib/media.js';
   import { app } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
   import Chip from '../lib/ui/Chip.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import FilterChip from '../lib/ui/FilterChip.svelte';
   import { coverUrl, enc, fmtLen, LABELS } from '../lib/util.js';
 
   /** MusicBrainz: search the release, pick the edition, match tracks, copy the chosen values into the editor. */
@@ -23,6 +25,15 @@
   let busy = $state(false);
   let bySound = $state(false); // the list came from AcoustID
   let err = $state('');
+  let media = $state(localStorage.getItem('mbMedia') || ''); // '' is every edition; remembered between albums
+  const MEDIA_NAMES = $derived({ vinyl: t('Vinyl'), cd: 'CD', digital: t('Digital'), other: t('Other') });
+  const counts = $derived(Object.fromEntries(MEDIA.map((m) => [m, (results || []).filter((r) => mediaKinds(r.format).includes(m)).length])));
+  const kind = $derived(counts[media] ? media : ''); // none of that kind in this search: show them all
+  const shown = $derived((results || []).filter((r) => !kind || mediaKinds(r.format).includes(kind)));
+  function choose(m) {
+    media = m;
+    localStorage.setItem('mbMedia', m);
+  }
 
   async function search(e) {
     e?.preventDefault();
@@ -109,8 +120,14 @@
       <Empty icon="search_off" title={t('No releases found')} text={bySound ? t('AcoustID does not know these songs.') : t('Try a shorter album name.')} />
     {:else}
       <p class="muted small hint">{t('Pick the edition that matches your files (same number of tracks is a good sign).')}</p>
+      <div class="media" role="group" aria-label={t('Format')}>
+        <FilterChip selected={!kind} count={results.length} onclick={() => choose('')}>{t('All')}</FilterChip>
+        {#each MEDIA as m (m)}
+          <FilterChip selected={kind === m} count={counts[m]} disabled={!counts[m]} onclick={() => choose(m)}>{MEDIA_NAMES[m]}</FilterChip>
+        {/each}
+      </div>
       <div class="list">
-        {#each results as r (r.id)}
+        {#each shown as r (r.id)}
           <button type="button" class="li res" onclick={() => load(r.id)}>
             <span class={['score', 'round', {hi: r.score >= 90}]}>{r.score}</span>
             <span class="t"><span class="n">{r.title} <span class="muted">— {r.artist}</span></span>
@@ -199,8 +216,10 @@
 <style>
   .sform { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
   .hint { margin-bottom: 8px; }
+  .media { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .sound { margin: -4px 0 16px; }
   .res { align-items: center; }
+  .res .t .s { display: block; white-space: normal; } /* format and label must be readable to pick an edition */
   .score { width: 44px; height: 44px; border-radius: 14px; background: var(--s-high); display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
   .score.hi { background: var(--ok-c); color: var(--ok); }
   .relhead { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
@@ -229,6 +248,9 @@
   @media (max-width: 840px) {
     :global(body:has(.savebar)) .applybar { bottom: calc(172px + env(safe-area-inset-bottom)); }
     .sform { grid-template-columns: 1fr; }
+    .res { flex-wrap: wrap; }
+    .res .t { flex-basis: calc(100% - 58px); }
+    .res .t .n { white-space: normal; }
     .ch { display: none; }
     .cr { grid-template-columns: 28px minmax(0, 1fr); }
     .cr .cur { grid-column: 2; text-decoration: line-through; color: var(--outline); }

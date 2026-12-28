@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- MusicBrainz editions can be filtered by vinyl, CD or digital, and more editions of the same title are listed.
+
 ## 0.2.0 (2026-12-28)
 
 ### Faster to work with a big library
