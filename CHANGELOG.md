@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Batch edit: regular expressions, letter case, one spelling of "feat.", copy a field, and tags from file names.
+- Organize: composer, disc subtitle, release type, catalogue number, format and quality in templates.
+- `.m3u` playlists follow songs that are renamed or set aside, and undo puts them back.
 - New fields: composer, conductor, performer, comment, ISRC, BPM and rating.
 - New formats: WAV, AIFF, DSF, WavPack, Monkey's Audio and WMA.
 - The history is paged and filtered on the server: no more 200-entry limit.
