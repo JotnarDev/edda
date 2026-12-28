@@ -3,6 +3,7 @@ import base64
 import hashlib
 import io
 import ipaddress
+import json
 import socket
 import uuid
 from pathlib import Path
@@ -27,28 +28,49 @@ MAX_REDIRECTS = 5
 
 OGG = (".ogg", ".opus")
 
+# A picture is {"type", "mime", "desc", "data", ...}; type 3 is the front cover. None: the format has no types and
+# this is the one players show (the first of an m4a, the old COVERART comment of Ogg).
+_FLAC_EXTRA = ("width", "height", "depth", "colors")
 
-def _pictures(f: Path) -> list:
-    """The pictures inside a song, in the place each format keeps them."""
+
+def _from_block(p: Picture) -> dict:
+    return {"type": int(p.type), "mime": p.mime, "desc": p.desc, "data": p.data, **{k: getattr(p, k) for k in _FLAC_EXTRA}}
+
+
+def _to_block(d: dict) -> Picture:
+    p = Picture()
+    p.type, p.mime, p.desc, p.data = d["type"], d["mime"], d["desc"], d["data"]
+    for k in _FLAC_EXTRA:
+        setattr(p, k, d.get(k, 0))
+    return p
+
+
+def read_pictures(f: Path) -> list[dict]:
+    """Every picture inside a song, as the file keeps them."""
     ext = f.suffix.lower()
     if ext == ".mp3":
         try:
-            return [p.data for p in ID3(f).getall("APIC")]
+            return [{"type": int(p.type), "mime": p.mime, "desc": p.desc, "data": p.data, "encoding": int(p.encoding)}
+                    for p in ID3(f).getall("APIC")]
         except ID3NoHeaderError:
             return []
     if ext == ".flac":
-        return [p.data for p in FLAC(f).pictures]
+        return [_from_block(p) for p in FLAC(f).pictures]
     if ext == ".m4a":
-        return [bytes(c) for c in (MP4(f).tags or {}).get("covr", [])]
+        return [{"type": None if i == 0 else 0, "mime": "image/png" if c.imageformat == MP4Cover.FORMAT_PNG else "image/jpeg",
+                 "desc": "", "data": bytes(c), "format": int(c.imageformat)}
+                for i, c in enumerate((MP4(f).tags or {}).get("covr", []))]
     if ext in OGG:  # base64 FLAC picture blocks in the comments; COVERART is the old way
         tags = mutagen.File(f).tags or {}
-        blocks = [Picture(base64.b64decode(b)).data for b in tags.get("metadata_block_picture", [])]
-        return blocks or [base64.b64decode(b) for b in tags.get("coverart", [])]
+        blocks = [_from_block(Picture(base64.b64decode(b))) for b in tags.get("metadata_block_picture", [])]
+        mimes = list(tags.get("coverartmime", []))
+        return blocks + [{"type": None, "mime": mimes[i] if i < len(mimes) else "", "desc": "",
+                          "data": base64.b64decode(b), "legacy": True} for i, b in enumerate(tags.get("coverart", []))]
     return []
 
 
-def _set_picture(f: Path, img: bytes | None, mime: str = ""):
-    """Replace every picture of a song with this one, or remove them (img=None)."""
+def write_pictures(f: Path, pictures: list[dict]):
+    """Make these the pictures of a song: all of them, and no others."""
     ext = f.suffix.lower()
     if ext == ".mp3":
         try:
@@ -56,37 +78,71 @@ def _set_picture(f: Path, img: bytes | None, mime: str = ""):
         except ID3NoHeaderError:
             id3 = ID3()
         id3.delall("APIC")
-        if img:
-            id3.add(APIC(encoding=3, mime=mime, type=3, desc="Cover", data=img))
+        for d in pictures:
+            id3.add(APIC(encoding=d.get("encoding", 3), mime=d["mime"], type=d["type"], desc=d["desc"], data=d["data"]))
         save_id3(id3, f)
         return
     if ext not in (".flac", ".m4a", *OGG):
         raise ValueError(f"cannot write a cover into {ext} files")
     song = FLAC(f) if ext == ".flac" else MP4(f) if ext == ".m4a" else mutagen.File(f)
-    pic = Picture()
-    if img:
-        pic.type, pic.mime, pic.data = 3, mime, img
     if ext == ".flac":
         song.clear_pictures()
-        if img:
-            song.add_picture(pic)
+        for d in pictures:
+            song.add_picture(_to_block(d))
     else:
         if song.tags is None:
             song.add_tags()
         for key in ("covr",) if ext == ".m4a" else ("metadata_block_picture", "coverart", "coverartmime"):
             if key in song.tags:
                 del song.tags[key]
-        if img and ext == ".m4a":
-            kind = MP4Cover.FORMAT_PNG if mime == "image/png" else MP4Cover.FORMAT_JPEG
-            song.tags["covr"] = [MP4Cover(img, imageformat=kind)]
-        elif img:
-            song.tags["metadata_block_picture"] = [base64.b64encode(pic.write()).decode()]
+        if ext == ".m4a":
+            if pictures:
+                song.tags["covr"] = [MP4Cover(d["data"], imageformat=d["format"]) for d in pictures]
+        else:
+            blocks = [base64.b64encode(_to_block(d).write()).decode() for d in pictures if not d.get("legacy")]
+            old = [d for d in pictures if d.get("legacy")]
+            if blocks:
+                song.tags["metadata_block_picture"] = blocks
+            if old:
+                song.tags["coverart"] = [base64.b64encode(d["data"]).decode() for d in old]
+                if any(d["mime"] for d in old):
+                    song.tags["coverartmime"] = [d["mime"] for d in old]
     song.save()
+
+
+def _front(pictures: list[dict]) -> list[int]:
+    """Which pictures are the cover: those marked front; else a first one of no particular kind. A back cover or
+    a booklet page on its own is not a cover."""
+    marked = [i for i, p in enumerate(pictures) if p["type"] in (3, None)]
+    return marked or ([0] if pictures and pictures[0]["type"] == 0 else [])
+
+
+def _pictures(f: Path) -> list:
+    """The image data of a song's pictures, the cover first."""
+    pictures = read_pictures(f)
+    front = _front(pictures)
+    return [pictures[i]["data"] for i in front] + [p["data"] for i, p in enumerate(pictures) if i not in front]
+
+
+def _with_cover(pictures: list[dict], img: bytes | None, mime: str) -> list[dict]:
+    """The pictures with the cover replaced (img=None: without a cover); everything else stays."""
+    front = _front(pictures)
+    rest = [p for i, p in enumerate(pictures) if i not in front]
+    if not img:
+        return rest
+    desc, n = "Cover", 1
+    while any(p["desc"] == desc for p in rest):  # MP3 keeps one picture per description
+        n += 1
+        desc = f"Cover {n}"
+    png = mime == "image/png"
+    new = {"type": 3, "mime": mime, "desc": desc, "data": img,
+           "format": int(MP4Cover.FORMAT_PNG if png else MP4Cover.FORMAT_JPEG)}
+    return [new, *rest]
 
 
 def has_cover(f: Path) -> bool:
     try:
-        return bool(_pictures(f))
+        return bool(read_pictures(f))
     except Exception:
         return False
 
@@ -182,16 +238,21 @@ def cover(request: Request, file: str, size: int = 0, v: str = ""):
 
 
 def remove_cover(f: Path):
-    _set_picture(f, None)
+    write_pictures(f, _with_cover(read_pictures(f), None, ""))
 
 
-def write_cover(f: Path, img: bytes, mime: str, backup_dir: Path):
-    """Put the picture into the song, keeping the one it had in backup_dir (for undo)."""
-    old = _pictures(f)
-    if old:
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        (backup_dir / (f.name + ".img")).write_bytes(old[0])
-    _set_picture(f, img, mime)
+def write_cover(f: Path, img: bytes, mime: str, backup_dir: Path) -> str:
+    """Put the cover into the song. Every picture it had is kept in backup_dir (for undo), under the returned name."""
+    old = read_pictures(f)
+    name = hashlib.sha1(str(f).encode()).hexdigest()[:16] + ".pics.json"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    (backup_dir / name).write_text(json.dumps([{**p, "data": base64.b64encode(p["data"]).decode()} for p in old]))
+    write_pictures(f, _with_cover(old, img, mime))
+    return name
+
+
+def restore_pictures(f: Path, backup: Path):
+    write_pictures(f, [{**p, "data": base64.b64decode(p["data"])} for p in json.loads(backup.read_text())])
 
 
 def _addresses(host: str) -> list[str]:

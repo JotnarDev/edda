@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException
 
 from . import tags as tagio
 from .config import COVERS_BAK
-from .covers import remove_cover, write_cover
+from .covers import remove_cover, restore_pictures, write_cover
 from .duplicates import restore
 from .library import refresh_album_in_index
 from .navidrome import rescan_after_save
@@ -102,7 +102,9 @@ def undo(hid: str):
             tagio.restore(m, fe["before"])
             tagio.save(m, f)
             bak = COVERS_BAK / hid / (f.name + ".img")
-            if e.get("cover") and bak.exists():
+            if fe.get("pics"):
+                restore_pictures(f, COVERS_BAK / hid / fe["pics"])
+            elif e.get("cover") and bak.exists():
                 data = bak.read_bytes()
                 mime = "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"
                 write_cover(f, data, mime, COVERS_BAK / (hid + "-undo"))

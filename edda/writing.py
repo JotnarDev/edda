@@ -86,7 +86,7 @@ def write_album(req: SaveRequest) -> dict:
                 entry["files"].append(done)
                 if img:
                     had = has_cover(f)
-                    write_cover(f, img, mime, COVERS_BAK / entry["id"])
+                    done["pics"] = write_cover(f, img, mime, COVERS_BAK / entry["id"])
                     done["had_cover"] = had
                 written += 1
             except Exception as e:
