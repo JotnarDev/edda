@@ -1,12 +1,25 @@
 <p align="center"><img src="docs/screenshots/es-banner.webp" alt="Edda: tu colección de música, en orden." width="100%"></p>
 
 <p align="center">
-  <a href="docs/configuration.md#install"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-5C1D1A?style=for-the-badge" alt="AGPL-3.0"></a>
-  <a href="https://ko-fi.com/jotnardev"><img src="https://img.shields.io/badge/Ap%C3%B3yame-Ko--fi-FF5A4F?style=for-the-badge&logo=kofi&logoColor=white" alt="Ko-fi"></a>
+  <a href="https://github.com/JotnarDev/edda/releases"><img alt="Última versión" src="https://img.shields.io/github/v/tag/JotnarDev/edda?label=version&color=1A73E8"></a>
+  <a href="https://github.com/JotnarDev/edda/pkgs/container/edda"><img alt="Descargas" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/JotnarDev/edda/badges/downloads.json"></a>
+  <a href="https://jotnardev.github.io/edda/es/"><img alt="Página web" src="https://img.shields.io/badge/P%C3%A1gina%20web-jotnardev.github.io-5C1D1A"></a>
+  <a href="https://github.com/JotnarDev/edda/stargazers"><img alt="Estrellas" src="https://img.shields.io/github/stars/JotnarDev/edda?color=FFC21A"></a>
+  <a href="https://github.com/JotnarDev/edda/issues"><img alt="Incidencias" src="https://img.shields.io/github/issues/JotnarDev/edda"></a>
+  <a href="https://github.com/JotnarDev/edda/pkgs/container/edda"><img alt="Docker amd64 arm64" src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white"></a>
+  <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-5C1D1A"></a>
+  <a href="https://ko-fi.com/jotnardev"><img alt="Ko-fi" src="https://img.shields.io/badge/Ap%C3%B3yame-Ko--fi-FF5A4F?logo=kofi&logoColor=white"></a>
 </p>
 
-<p align="center"><a href="https://jotnardev.github.io/edda/es/"><b>Página web</b></a> · <a href="README.md"><b>English</b></a></p>
+<p align="center">
+  <a href="docs/configuration.md#install"><img alt="Instalar con Docker" width="360" src="https://img.shields.io/badge/Instalar%20con%20Docker-FF5A4F?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <br>
+  <sub>amd64 y arm64 · sin cuentas en la nube · tus archivos se quedan en tu servidor</sub>
+</p>
+
+<p align="center">Si te gusta, una ⭐ ayuda a que más gente la encuentre.</p>
+
+<p align="center">🇬🇧 <a href="README.md">English version</a></p>
 
 Para quien todavía guarda su propia música. Edda es una aplicación web que corre en tu servidor y arregla etiquetas,
 carátulas, letras y nombres de archivo. Y todo cambio se puede deshacer.
