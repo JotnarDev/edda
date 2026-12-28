@@ -206,6 +206,10 @@
   .bottom, .scrim { display: none; }
 
   @media (max-width: 1100px) { .shell { --nav-w: 248px; } }
+  /* A laptop screen: lower rows, so that every option shows without scrolling. */
+  @media (min-width: 841px) and (max-height: 1000px) {
+    .nav { height: 40px; }
+  }
   /* Too short for fixed parts (a phone on its side): the whole menu scrolls. */
   @media (max-height: 560px) {
     .drawer { overflow-y: auto; }
