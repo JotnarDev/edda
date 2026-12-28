@@ -9,7 +9,7 @@ export function historyText(h) {
     case 'genre': return tServer(h.what || t('Genre'));
     case 'replaygain': return `ReplayGain · ${tn(h.files, '{n} file', '{n} files')}`;
     case 'nfo': return `NFO · ${tn(h.files, '{n} file', '{n} files')}`;
-    case 'duplicate': return t('Duplicate copy set aside');
+    case 'duplicate': return h.what ? t('Set aside as repeated: {file}', { file: h.what }) : t('Duplicate copy set aside');
     case 'rename': return h.what ? t('Moved from {path}', { path: h.what }) : t('Files renamed');
     case 'lyrics': return `${t('Lyrics')} · ${tServer(h.what || '')}${h.lyrics > 1 ? ' · ' + tn(h.lyrics, '{n} song', '{n} songs') : ''}`;
     default: return (h.what ? tServer(h.what) + ' · ' : '') + tn(h.files, 'Tags of {n} file', 'Tags of {n} files') + (h.cover ? ' · ' + t('cover') : '');

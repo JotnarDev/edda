@@ -118,6 +118,10 @@ def check_undo(e: dict, entries: list[dict]):
         if by:
             _blocked(by)
         return
+    if e.get("moves"):  # one song set aside: it goes back into the folder it came from
+        by = [x for x in later if x.get("rename") and x["rename"]["from"] == e["album"]]
+        if by:
+            _blocked(by)
     mine = list(targets(e))
     keys = {t.key for t in mine}
     by = [x for x in later if keys & {t.key for t in targets(x)}]

@@ -44,6 +44,7 @@ from . import (
     servers,
     settings,
     skald,
+    songs,
     store,
     translation,
     writing,
@@ -74,7 +75,7 @@ def finish_writes(timeout: float = SHUTDOWN_WAIT) -> bool:
     and keep the write lock, so no file is left half written. False when time ran out."""
     deadline = time.monotonic() + timeout
     store.stopping.set()
-    jobs = (autofill._auto, arrivals._job, translation._tr, replaygain._job, integrity._job)
+    jobs = (autofill._auto, arrivals._job, translation._tr, replaygain._job, integrity._job, songs._job)
     for job in jobs:
         job["stop"] = True
     while any(job["running"] for job in jobs) and time.monotonic() < deadline:
@@ -99,7 +100,7 @@ app.middleware("http")(auth.guard)
 app.middleware("http")(headers.add_headers)  # added last, so it also covers what the guard answers
 for module in (auth, library, covers, writing, history, artists, albumfacts, lyrics, logos, skald, musicbrainz, ai, autofill,
                translation, dashboard, genres, navidrome, settings, organize, batch, arrivals,
-               duplicates, replaygain, acoustid, notify, servers, nfo, backup, digital, audio, integrity):
+               duplicates, replaygain, acoustid, notify, servers, nfo, backup, digital, audio, integrity, songs):
     app.include_router(module.router)
 
 
@@ -111,7 +112,7 @@ def ui_config():
             "fanart": bool(config.FANART_KEY), "readOnly": config.READ_ONLY,
             "navidrome": navidrome.connected(), "authMode": config.AUTH_MODE, "apiToken": bool(config.API_TOKEN), "build": config.BUILD,
             "replaygain": replaygain.available(), "acoustid": acoustid.available(),
-            "integrity": integrity.available(),
+            "integrity": integrity.available(), "fingerprints": songs.available(),
             "lidarr": bool(settings.get("lidarr_url") and settings.get("lidarr_key"))}
 
 

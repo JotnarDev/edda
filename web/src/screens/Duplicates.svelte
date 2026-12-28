@@ -7,11 +7,14 @@
   import Chip from '../lib/ui/Chip.svelte';
   import Cover from '../lib/ui/Cover.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import Tabs from '../lib/ui/Tabs.svelte';
+  import SongDuplicates from './SongDuplicates.svelte';
   import { coverUrl } from '../lib/util.js';
 
   let data = $state(null);
   let keep = $state({}); // group's best path -> the path chosen to stay
   let busy = $state('');
+  let tab = $state('albums');
 
   async function load() {
     try { data = await api('/api/duplicates'); } catch (e) { fail(e); data = { groups: [], trash: { files: 0 } }; }
@@ -34,9 +37,13 @@
 </script>
 
 <div class="page">
-  <header class="page-head"><div class="grow"><h1>{t('Duplicates')}</h1><p>{t('Albums you have more than once. Pick the copy to keep; the others are set aside, not deleted.')}</p></div></header>
+  <header class="page-head"><div class="grow"><h1>{t('Duplicates')}</h1><p>{t('Albums and songs you have more than once. Pick the copy to keep; the others are set aside, not deleted.')}</p></div></header>
 
-  {#if !data}
+  <Tabs items={[{ id: 'albums', label: t('Albums') }, { id: 'songs', label: t('Songs') }]} bind:value={tab} />
+
+  {#if tab === 'songs'}
+    <SongDuplicates />
+  {:else if !data}
     <div class="skeleton" style="height:180px"></div>
   {:else}
     {#each data.groups as g (g.best)}

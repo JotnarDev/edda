@@ -3,6 +3,7 @@ import shutil
 
 from fastapi import APIRouter, HTTPException, Query
 
+from . import songs
 from . import tags as tagio
 from .changes import check_undo, lyrics_backup
 from .config import COVERS_BAK
@@ -58,7 +59,10 @@ def undo(hid: str):
         warnings = []
         moved = bool(e.get("rename") or e.get("trash"))  # the paths of the other entries change with it
         if moved:
-            restored = undo_rename(e, warnings) if e.get("rename") else restore(e, warnings)
+            if e.get("rename"):
+                restored = undo_rename(e, warnings)
+            else:  # an album or one song, set aside as a duplicate
+                restored = songs.restore(e, warnings) if e.get("moves") else restore(e, warnings)
             entries = history_entries()  # re-read: the move rewrote them
             next(x for x in entries if x["id"] == hid)["undone"] = True
             rewrite_history(entries)
