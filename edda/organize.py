@@ -31,7 +31,8 @@ DEFAULT_TEMPLATE = "{albumartist}/{album}/[{disc}-]{track} - {title}"
 FIELDS = ("albumartist", "artist", "album", "title", "track", "disc", "year", "originalyear", "genre")
 _FIELD = re.compile(r"\{(\w+)\}")
 _BAD = re.compile(r'[<>"|?*\x00-\x1f]')
-MAX_PART = 120  # characters per folder or file name: well under the 255-byte limit even in UTF-8
+MAX_PART = 120  # characters per folder or file name
+MAX_BYTES = 200  # and bytes: disks stop at 255, and the extension (".es-419.lrc") goes on top
 
 
 def template() -> str:
@@ -59,7 +60,8 @@ def clean(part: str) -> str:
     part = unicodedata.normalize("NFC", part).replace(":", " -")
     part = _BAD.sub("", part.replace("/", "-").replace("\\", "-"))
     part = re.sub(r"\s+", " ", part).strip().strip(".").strip()
-    return part[:MAX_PART].rstrip(" .") or "_"
+    part = part[:MAX_PART].encode()[:MAX_BYTES].decode(errors="ignore")  # not half a character
+    return part.rstrip(" .") or "_"
 
 
 def _first(tags: dict, key: str) -> str:
@@ -205,16 +207,26 @@ def plan_album(path: str, tpl: str) -> dict:
 
 def _rename_all(folder: Path, pairs: list[tuple[str, str]]):
     """Rename inside one folder in two steps, so swaps (a→b, b→a) and case-only changes work."""
-    tmp = []
-    for i, (a, b) in enumerate(pairs):
-        if a == b:
-            continue
-        t = folder / f".edda-{i}-{uuid.uuid4().hex[:6]}"
-        os.rename(folder / a, t)
-        tmp.append((t, b))
-    for t, b in tmp:
-        (folder / b).parent.mkdir(parents=True, exist_ok=True)
-        os.rename(t, folder / b)
+    tmp, done = [], []
+
+    def move(a: Path, b: Path):
+        os.rename(a, b)
+        done.append((a, b))
+
+    try:
+        for i, (a, b) in enumerate(pairs):
+            if a == b:
+                continue
+            t = folder / f".edda-{i}-{uuid.uuid4().hex[:6]}"
+            move(folder / a, t)
+            tmp.append((t, b))
+        for t, b in tmp:
+            (folder / b).parent.mkdir(parents=True, exist_ok=True)
+            move(t, folder / b)
+    except OSError:  # all or nothing: a song left under a temporary name would vanish from the library
+        for a, b in reversed(done):
+            os.rename(b, a)
+        raise
     for d in {os.path.dirname(a) for a, b in pairs if a != b} - {""}:  # disc folders left empty
         try:
             (folder / d).rmdir()
