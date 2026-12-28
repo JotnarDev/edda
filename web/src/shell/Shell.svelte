@@ -21,23 +21,29 @@
     const s = skipped();
     return queue(app.dash, app.cfg).filter((x) => !s.has(x.id)).length;
   });
-  const NAV = $derived([
-    { id: 'home', icon: 'space_dashboard', label: t('Home') },
-    { id: 'arrivals', icon: 'download_done', label: t('New arrivals') },
-    { id: 'library', icon: 'library_music', label: t('Library'), match: ['album'] },
-    { id: 'artists', icon: 'artist', label: t('Artists'), match: ['artist'] },
-    { id: 'review', icon: 'task_alt', label: t('To review'), badge: reviewCount },
-    { id: 'lyrics', icon: 'lyrics', label: t('Lyrics') },
-    { id: 'genres', icon: 'category', label: t('Genres') },
-    { id: 'playlists', icon: 'queue_music', label: t('Playlists') },
-    { id: 'batch', icon: 'edit_note', label: t('Batch edit') },
-    { id: 'organize', icon: 'drive_file_move', label: t('Organize') },
-    { id: 'duplicates', icon: 'file_copy', label: t('Duplicates') },
-    { id: 'check', icon: 'health_and_safety', label: t('File check') },
-    { id: 'history', icon: 'history', label: t('History') },
+  // Home is not in the menu: the logo goes there.
+  const GROUPS = $derived([
+    { label: t('Explore'), items: [
+      { id: 'library', icon: 'library_music', label: t('Library'), match: ['album'] },
+      { id: 'artists', icon: 'artist', label: t('Artists'), match: ['artist'] },
+      { id: 'genres', icon: 'category', label: t('Genres') },
+      { id: 'playlists', icon: 'queue_music', label: t('Playlists') },
+    ] },
+    { label: t('Tidy up'), items: [
+      { id: 'review', icon: 'task_alt', label: t('To review'), badge: reviewCount, match: ['arrivals'] },
+      { id: 'batch', icon: 'edit_note', label: t('Batch edit') },
+      { id: 'organize', icon: 'drive_file_move', label: t('Organize') },
+      { id: 'duplicates', icon: 'file_copy', label: t('Duplicates') },
+      { id: 'lyrics', icon: 'lyrics', label: t('Lyrics') },
+      { id: 'check', icon: 'health_and_safety', label: t('File check') },
+    ] },
+    { label: t('Control'), items: [
+      { id: 'history', icon: 'history', label: t('History') },
+      { id: 'settings', icon: 'settings', label: t('Settings') },
+    ] },
   ]);
   const version = $derived(app.cfg.version + (app.cfg.build ? ' · ' + app.cfg.build : ''));
-  const BOTTOM = ['home', 'library', 'review', 'artists'];
+  const BOTTOM = ['library', 'artists', 'review'];
   const isOn = (n) => route.name === n.id || n.match?.includes(route.name);
 
   onMount(() => {
@@ -90,25 +96,25 @@
   {#if app.navOpen}<button class="scrim" aria-label={t('Close menu')} onclick={() => (app.navOpen = false)}></button>{/if}
   <nav class={['drawer', {open: app.navOpen}]} aria-label={t('Main')}>
     <div class="brand">
-      <a href="#/" aria-label={t('Home')}><Logo height={30} /></a>
+      <a href="#/" class="home" title={t('Home')} aria-label={t('Home')} aria-current={route.name === 'home' ? 'page' : undefined}><Logo height={30} /></a>
       {#if app.cfg.version}<a class="ver" href={href('settings', { s: 'about' })} title={t('Version {v}', { v: version })}>{version}</a>{/if}
     </div>
     <div class="items">
-      {#each NAV as n (n.id)}
-        <a class={['nav', {on: isOn(n)}]} href={href(n.id)} aria-current={isOn(n) ? 'page' : undefined}>
-          <Icon name={n.icon} fill={isOn(n)} />
-          <span class="grow">{n.label}</span>
-          {#if n.badge}<span class="count">{n.badge > 999 ? '999+' : n.badge}</span>{/if}
-        </a>
+      {#each GROUPS as g (g.label)}
+        <div class="group" role="group" aria-label={g.label}>
+          <div class="glabel" aria-hidden="true">{g.label}</div>
+          {#each g.items as n (n.id)}
+            <a class={['nav', {on: isOn(n)}]} href={href(n.id)} aria-current={isOn(n) ? 'page' : undefined}>
+              <Icon name={n.icon} fill={isOn(n)} />
+              <span class="grow">{n.label}</span>
+              {#if n.badge}<span class="count">{n.badge > 999 ? '999+' : n.badge}</span>{/if}
+            </a>
+          {/each}
+        </div>
       {/each}
     </div>
     <div class="foot">
-      <div class="last">
-        <a class={['nav', {on: route.name === 'settings'}]} href={href('settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>
-          <Icon name="settings" fill={route.name === 'settings'} /><span class="grow">{t('Settings')}</span>
-        </a>
-        <IconButton icon="favorite" label={t('Support Edda on Ko-fi')} href={KOFI} target="_blank" rel="noopener noreferrer" size={48} />
-      </div>
+      <a class="nav" href={KOFI} target="_blank" rel="noopener noreferrer"><Icon name="favorite" /><span class="grow ellipsis">{t('Support Edda on Ko-fi')}</span></a>
     </div>
   </nav>
 
@@ -132,13 +138,13 @@
 
   <!-- Phone: bottom navigation bar -->
   <nav class="bottom" aria-label={t('Main')}>
-    {#each NAV.filter((n) => BOTTOM.includes(n.id)) as n (n.id)}
+    {#each BOTTOM.map((id) => GROUPS.flatMap((g) => g.items).find((n) => n.id === id)) as n (n.id)}
       <a href={href(n.id)} class={{on: isOn(n)}} aria-current={isOn(n) ? 'page' : undefined}>
         <span class="pill"><Icon name={n.icon} fill={isOn(n)} />{#if n.badge}<span class="dot">{n.badge > 99 ? '99+' : n.badge}</span>{/if}</span>
         <span>{n.label}</span>
       </a>
     {/each}
-    <button type="button" onclick={() => (app.navOpen = true)} class={{on: !['home', 'library', 'album', 'review', 'artists', 'artist'].includes(route.name)}}>
+    <button type="button" onclick={() => (app.navOpen = true)} class={{on: !['home', 'library', 'album', 'review', 'arrivals', 'artists', 'artist'].includes(route.name)}}>
       <span class="pill"><Icon name="menu" /></span><span>{t('More')}</span>
     </button>
   </nav>
@@ -154,7 +160,12 @@
   .brand .ver { font: 600 11px ui-monospace, monospace; color: var(--on-var); background: var(--s-high); padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
   /* The logo and the foot stay put; only the options scroll. */
   .items { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .brand, .items > .nav, .foot { flex: none; }
+  .brand, .group, .foot { flex: none; }
+  .brand .home { padding: 6px 8px; margin: -6px -8px; border-radius: var(--r-s); }
+  .brand .home:hover { background: color-mix(in srgb, var(--on) 6%, transparent); }
+  .group { display: flex; flex-direction: column; gap: 2px; }
+  .glabel { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--outline); padding: 12px 16px 4px; }
+  .group:first-child .glabel { padding-top: 0; }
   .nav { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px; border-radius: var(--r-full); color: var(--on-var);
     font-weight: 600; font-size: 15px; text-decoration: none; transition: background .2s var(--ease); }
   .nav:hover { background: color-mix(in srgb, var(--on) 6%, transparent); text-decoration: none; }
@@ -163,8 +174,6 @@
     display: flex; align-items: center; justify-content: center; }
   .nav.on .count { background: var(--on-primary-c); color: var(--primary-c); }
   .foot { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
-  .last { display: flex; align-items: center; gap: 4px; }
-  .last .nav { flex: 1; min-width: 0; }
 
   .main-col { flex: 1; min-width: 0; margin-left: var(--nav-w); display: flex; flex-direction: column; }
   .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: var(--top-h); padding: 0 24px 0 32px;
@@ -179,6 +188,13 @@
   /* A laptop screen: lower rows, so that every option shows without scrolling. */
   @media (min-width: 841px) and (max-height: 1000px) {
     .nav { height: 40px; }
+  }
+  @media (min-width: 841px) and (max-height: 800px) {
+    .drawer { padding-block: 10px; }
+    .brand { min-height: 44px; margin-bottom: 0; }
+    .nav { height: 36px; }
+    .glabel { padding: 8px 16px 2px; }
+    .foot { padding-top: 4px; }
   }
   /* Too short for fixed parts (a phone on its side): the whole menu scrolls. */
   @media (max-height: 560px) {
