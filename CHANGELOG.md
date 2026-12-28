@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- File check: finds broken and cut-short files, and lossless files that look made from a lossy copy. The Docker image now includes ffmpeg and flac.
+- Repeated songs: found by their sound and by artist and title; a copy is set aside with its lyrics, and History puts it back.
 - Batch edit: regular expressions, letter case, one spelling of "feat.", copy a field, and tags from file names.
 - Organize: composer, disc subtitle, release type, catalogue number, format and quality in templates.
 - `.m3u` playlists follow songs that are renamed or set aside, and undo puts them back.
