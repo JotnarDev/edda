@@ -64,8 +64,10 @@
             {#if showAlbum}{#if linkFor(h)}<a href={linkFor(h)}>{tServer(h.album)}</a>{:else}{tServer(h.album)}{/if} · {/if}{h.ts.slice(11, 16)} · {timeAgo(h.ts)}{h.ids.length > 1 ? ' · ' + tn(h.ids.length, '{n} change', '{n} changes') : ''}{h.undone ? ' · ' + t('undone') : ''}
           </div>
         </div>
-        <Button variant="text" size="s" icon={open[h.id] ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} aria-expanded={!!open[h.id]} onclick={() => (open[h.id] = !open[h.id])}>{t('Changes')}</Button>
-        {#if !h.undone && !app.cfg.readOnly}<Button variant="text" size="s" icon="undo" busy={busy === h.id} onclick={() => doUndo(h)}>{t('Undo')}</Button>{/if}
+        <div class="acts">
+          <Button variant="text" size="s" icon={open[h.id] ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} aria-expanded={!!open[h.id]} onclick={() => (open[h.id] = !open[h.id])}>{t('Changes')}</Button>
+          {#if !h.undone && !app.cfg.readOnly}<Button variant="text" size="s" icon="undo" busy={busy === h.id} onclick={() => doUndo(h)}>{t('Undo')}</Button>{/if}
+        </div>
       </div>
       {#if open[h.id]}<HistoryChanges ids={h.ids} />{/if}
     {/each}
@@ -80,6 +82,13 @@
   .day:first-child { padding-top: 0; }
   .he { display: flex; align-items: center; gap: 14px; padding: 10px 8px; border-radius: 18px; min-width: 0; }
   .he:hover { background: color-mix(in srgb, var(--on) 4%, transparent); }
+  .acts { display: flex; gap: 4px; flex: none; }
+  /* A phone: the buttons go under the text instead of squeezing it. */
+  @media (max-width: 600px) {
+    .he { flex-wrap: wrap; row-gap: 2px; }
+    .t { flex-basis: calc(100% - 54px); }
+    .acts { margin-left: auto; }
+  }
   .undone { opacity: .55; }
   .hi { width: 40px; height: 40px; border-radius: 14px; background: var(--s-high); color: var(--on-var); display: flex; align-items: center; justify-content: center; flex: none; }
 </style>
