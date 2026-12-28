@@ -4,13 +4,13 @@ import shutil
 import time
 import uuid
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from . import tags as tagio
 from .config import COVERS_BAK
 from .covers import fetch_image, folder_images, has_cover, normalize_image, write_cover
+from .formats import open_file
 from .library import FIELDS, refresh_album_in_index
 from .navidrome import rescan_after_save
 from .paths import audio_files, disc_dirs, rel, safe
@@ -65,7 +65,7 @@ def write_album(req: SaveRequest) -> dict:
         for ch in req.changes:
             f = safe(ch.file)
             try:
-                m = mutagen.File(f, easy=True)
+                m = open_file(f)
                 if m is None:
                     raise ValueError("unsupported file")
                 if m.tags is None:

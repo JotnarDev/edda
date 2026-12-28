@@ -4,6 +4,8 @@ from mutagen.easyid3 import EasyID3
 from mutagen.easymp4 import EasyMP4Tags
 from mutagen.id3 import ID3, ID3NoHeaderError
 
+from .formats import raw_id3
+
 # Fields that may hold several values. In the interface and the API they are one text joined with "; ";
 # every other field is kept whole, semicolons and all.
 MULTI = {
@@ -69,9 +71,10 @@ def save_id3(id3: ID3, f):
     keep = [fr for fr in id3.values() if fr.FrameID in _NEWER]
     keep += [fr for fr in id3.values() if fr.FrameID in ("TDRC", "TDOR") and not _fits_v23(fr)]
     try:
-        keep += [fr for fr in ID3(f, translate=False).values() if fr.FrameID in _OLDER]
+        stored = raw_id3(f)
     except ID3NoHeaderError:
-        pass
+        stored = None
+    keep += [fr for fr in (stored or {}).values() if fr.FrameID in _OLDER]
     id3.delall("TMCL")  # or it would be merged into IPLS with the other credits
     id3.update_to_v23()
     for frame in keep:
@@ -80,7 +83,7 @@ def save_id3(id3: ID3, f):
 
 
 def save(m, f):
-    """m.save() for a file opened with mutagen.File(f, easy=True)."""
+    """m.save() for a file opened with open_file(f)."""
     if isinstance(m.tags, EasyID3):
         save_id3(m.tags._EasyID3__id3, f)
     else:

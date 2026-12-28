@@ -10,12 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-import mutagen
 from fastapi import HTTPException
 
 from . import config
 from . import tags as tagio
 from .covers import read_pictures
+from .formats import open_file
 
 MISSING = object()
 
@@ -40,7 +40,7 @@ def _file(path: Path):
 
 
 def _field(path: Path, field: str):
-    m = mutagen.File(path, easy=True)
+    m = open_file(path)
     return tagio.values(m, field) if m.tags is not None else []
 
 

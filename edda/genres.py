@@ -17,7 +17,6 @@ import uuid
 import zlib
 from urllib.parse import quote
 
-import mutagen
 from fastapi import APIRouter, HTTPException, Request
 from PIL import Image
 from pydantic import BaseModel
@@ -25,6 +24,7 @@ from pydantic import BaseModel
 from . import config, settings
 from .caching import cached_file
 from .covers import cover_bytes, fetch_image, normalize_image
+from .formats import open_file
 from .library import _index, refresh_album_in_index
 from .paths import audio_files, safe
 from .store import _lock, log_entry
@@ -349,7 +349,7 @@ def rename(req: GenreRename):
                      "kind": "genre", "what": f"genre {', '.join(sorted(olds))} → {to}", "files": []}
             for f in audio_files(safe(a["path"])):
                 try:
-                    m = mutagen.File(f, easy=True)
+                    m = open_file(f)
                     if m is None or m.tags is None or "genre" not in m.tags:
                         continue
                     old = [str(x) for x in m.tags["genre"]]

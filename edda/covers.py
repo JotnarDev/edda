@@ -12,13 +12,16 @@ import httpx
 import mutagen
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
+from mutagen.apev2 import BINARY, APEValue
+from mutagen.asf import ASFByteArrayAttribute
 from mutagen.flac import FLAC, Picture
-from mutagen.id3 import APIC, ID3, ID3NoHeaderError
+from mutagen.id3 import APIC
 from mutagen.mp4 import MP4, MP4Cover
 from PIL import Image
 
 from .caching import cached_bytes, cached_file
 from .config import FOLDER_COVER_NAMES, IMAGES, MAX_COVER, THUMBS, UA
+from .formats import ID3_FILES, open_file, open_id3
 from .paths import album_dir, disc_dirs, safe
 from .tags import save_id3
 
@@ -45,15 +48,71 @@ def _to_block(d: dict) -> Picture:
     return p
 
 
+# APEv2 names a picture by its item: "Cover Art (Front)"; the value is a file name, a null and the image.
+_APE_TYPES = {"cover art (front)": 3, "cover art (back)": 4, "cover art (leaflet)": 5, "cover art (media)": 6}
+
+
+def _mime(data: bytes) -> str:
+    return "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"
+
+
+def _ape_pictures(tags) -> list[dict]:
+    out = []
+    for key, value in (tags or {}).items():
+        if key.lower().startswith("cover art ("):
+            desc, _, data = bytes(value.value).partition(b"\0")
+            out.append({"type": _APE_TYPES.get(key.lower(), 0), "mime": _mime(data), "desc": desc.decode(errors="replace"),
+                        "data": data, "key": key})
+    return sorted(out, key=lambda p: p["key"].lower())
+
+
+def _asf_text(data: bytes, start: int) -> tuple[str, int]:
+    """A UTF-16 text ending in two nulls, and where the next thing begins."""
+    end = start
+    while data[end:end + 2] not in (b"\0\0", b""):
+        end += 2
+    return data[start:end].decode("utf-16-le", errors="replace"), end + 2
+
+
+def _asf_picture(value: bytes) -> dict:
+    """WM/Picture: type, size, mime, description, image."""
+    size = int.from_bytes(value[1:5], "little")
+    mime, at = _asf_text(value, 5)
+    desc, at = _asf_text(value, at)
+    return {"type": value[0], "mime": mime, "desc": desc, "data": value[at:at + size]}
+
+
+def _write_mapped(f: Path, ext: str, pictures: list[dict]):
+    song = open_file(f).audio
+    if song.tags is None:
+        song.add_tags()
+    if ext == ".wma":
+        if "WM/Picture" in song.tags:
+            del song.tags["WM/Picture"]
+        values = [ASFByteArrayAttribute(bytes([d["type"]]) + len(d["data"]).to_bytes(4, "little")
+                                        + f"{d['mime']}\0{d['desc']}\0".encode("utf-16-le") + d["data"]) for d in pictures]
+        if values:
+            song.tags["WM/Picture"] = values
+    else:
+        for key in [k for k in song.tags if k.lower().startswith("cover art (")]:
+            del song.tags[key]
+        for d in pictures:
+            name = d["desc"] if "key" in d else d["desc"] + (".png" if d["mime"] == "image/png" else ".jpg")
+            key = d.get("key") or next((k.title() for k, kind in _APE_TYPES.items() if kind == d["type"]), "Cover Art (Other)")
+            song.tags[key] = APEValue(name.encode() + b"\0" + d["data"], BINARY)
+    song.save()
+
+
 def read_pictures(f: Path) -> list[dict]:
     """Every picture inside a song, as the file keeps them."""
     ext = f.suffix.lower()
-    if ext == ".mp3":
-        try:
-            return [{"type": int(p.type), "mime": p.mime, "desc": p.desc, "data": p.data, "encoding": int(p.encoding)}
-                    for p in ID3(f).getall("APIC")]
-        except ID3NoHeaderError:
-            return []
+    if ext in ID3_FILES:
+        return [{"type": int(p.type), "mime": p.mime, "desc": p.desc, "data": p.data, "encoding": int(p.encoding)}
+                for p in open_id3(f).getall("APIC")]
+    if ext in (".wv", ".ape"):
+        return _ape_pictures(open_file(f).audio.tags)
+    if ext == ".wma":
+        return [_asf_picture(bytes(v.value)) for v in (open_file(f).audio.tags or {}).get("WM/Picture", [])]
     if ext == ".flac":
         return [_from_block(p) for p in FLAC(f).pictures]
     if ext == ".m4a":
@@ -72,15 +131,15 @@ def read_pictures(f: Path) -> list[dict]:
 def write_pictures(f: Path, pictures: list[dict]):
     """Make these the pictures of a song: all of them, and no others."""
     ext = f.suffix.lower()
-    if ext == ".mp3":
-        try:
-            id3 = ID3(f)
-        except ID3NoHeaderError:
-            id3 = ID3()
+    if ext in ID3_FILES:
+        id3 = open_id3(f)
         id3.delall("APIC")
         for d in pictures:
             id3.add(APIC(encoding=d.get("encoding", 3), mime=d["mime"], type=d["type"], desc=d["desc"], data=d["data"]))
         save_id3(id3, f)
+        return
+    if ext in (".wv", ".ape", ".wma"):
+        _write_mapped(f, ext, pictures)
         return
     if ext not in (".flac", ".m4a", *OGG):
         raise ValueError(f"cannot write a cover into {ext} files")

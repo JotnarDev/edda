@@ -11,12 +11,12 @@ from pathlib import Path
 import httpx
 import mutagen
 from fastapi import APIRouter, HTTPException
-from mutagen.id3 import ID3
 from pydantic import BaseModel
 
 from . import config
 from .changes import record
 from .config import AUDIO, COVERS_BAK, LRCLIB, MUSIC, TRASH, UA
+from .formats import ID3_FILES, open_file, open_id3
 from .paths import album_dir, audio_files, rel, safe
 from .store import _lock, log_entry, stopping
 
@@ -70,8 +70,8 @@ def lyric_files(f: Path) -> dict:
 
 def embedded_lyrics(f: Path) -> str:
     try:
-        if f.suffix.lower() == ".mp3":
-            return "\n".join(u.text for u in ID3(f).getall("USLT")).strip()
+        if f.suffix.lower() in ID3_FILES:
+            return "\n".join(u.text for u in open_id3(f).getall("USLT")).strip()
         m = mutagen.File(f)
         if m is not None and m.tags is not None:
             for k in ("lyrics", "LYRICS", "unsyncedlyrics", "UNSYNCEDLYRICS", "\xa9lyr"):
@@ -129,7 +129,7 @@ def lrclib_get(path: str, params: dict):
 
 
 def track_meta(f: Path) -> dict:
-    m = mutagen.File(f, easy=True)
+    m = open_file(f)
     t = lambda k: ((m.tags.get(k) if m is not None and m.tags is not None else None) or [""])[0].strip()
     return {"artist": t("artist") or t("albumartist"), "title": t("title") or f.stem, "album": t("album"),
             "duration": round(getattr(getattr(m, "info", None), "length", 0) or 0)}

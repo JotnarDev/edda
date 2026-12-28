@@ -1,7 +1,6 @@
 """History listing and undo of every kind of change."""
 import shutil
 
-import mutagen
 from fastapi import APIRouter, HTTPException, Query
 
 from . import tags as tagio
@@ -9,6 +8,7 @@ from .changes import check_undo, lyrics_backup
 from .config import COVERS_BAK
 from .covers import remove_cover, restore_pictures, write_cover
 from .duplicates import restore
+from .formats import open_file
 from .library import refresh_album_in_index
 from .navidrome import rescan_after_save
 from .organize import undo_rename
@@ -124,7 +124,7 @@ def _restore(e: dict, hid: str) -> int:
         restored += 1
     for fe in e["files"]:
         f = safe(fe["file"])
-        m = mutagen.File(f, easy=True)
+        m = open_file(f)
         tagio.restore(m, fe["before"])
         tagio.save(m, f)
         bak = COVERS_BAK / hid / (f.name + ".img")

@@ -2,10 +2,10 @@
 import re
 from pathlib import Path
 
-import mutagen
 from fastapi import HTTPException
 
 from .config import AUDIO, IMAGES, LOGO_EXT, MUSIC, TRASH
+from .formats import open_file
 from .text import fold
 
 
@@ -35,7 +35,7 @@ def disc_number(name: str) -> int | None:
 
 def _album_tag(f: Path) -> str:
     try:
-        m = mutagen.File(f, easy=True)
+        m = open_file(f)
         return fold("; ".join((m.tags.get("album") if m is not None and m.tags is not None else None) or []))
     except Exception:
         return ""

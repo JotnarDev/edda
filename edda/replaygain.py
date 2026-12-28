@@ -8,10 +8,11 @@ from pathlib import Path
 
 import mutagen
 from fastapi import APIRouter, HTTPException
-from mutagen.id3 import ID3, TXXX, ID3NoHeaderError
+from mutagen.id3 import TXXX
 from mutagen.mp4 import MP4, MP4FreeForm
 from pydantic import BaseModel
 
+from .formats import ID3_FILES, open_id3
 from .library import refresh_album_in_index
 from .navidrome import rescan_after_save
 from .paths import audio_files, rel, safe
@@ -28,33 +29,26 @@ def available() -> bool:
     return shutil.which("rsgain") is not None
 
 
-def _id3(f: Path) -> ID3:
-    try:
-        return ID3(f)
-    except ID3NoHeaderError:
-        return ID3()
-
-
 def read_gain(f: Path) -> dict:
     """The four ReplayGain values of one file, None where there is none."""
     ext = f.suffix.lower()
-    if ext == ".mp3":
-        found = {t.desc.lower(): str(t.text[0]) for t in _id3(f).getall("TXXX") if t.text}
+    if ext in ID3_FILES:
+        found = {t.desc.lower(): str(t.text[0]) for t in open_id3(f).getall("TXXX") if t.text}
     elif ext == ".m4a":
         tags = MP4(f).tags or {}
         found = {k[len(MP4_KEY):].lower(): bytes(v[0]).decode(errors="replace")
                  for k, v in tags.items() if k.startswith(MP4_KEY) and v}
     else:
         tags = mutagen.File(f).tags
-        found = {k: tags[k][0] for k in KEYS if tags is not None and k in tags}
+        found = {k: str(tags[k][0]) for k in KEYS if tags is not None and k in tags}
     return {k: found.get(k) for k in KEYS}
 
 
 def write_gain(f: Path, values: dict):
     """Set the four values; None removes one. Nothing else in the file changes."""
     ext = f.suffix.lower()
-    if ext == ".mp3":
-        id3 = _id3(f)
+    if ext in ID3_FILES:
+        id3 = open_id3(f)
         for t in list(id3.getall("TXXX")):
             if t.desc.lower() in values:
                 del id3[t.HashKey]

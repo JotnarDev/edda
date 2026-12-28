@@ -7,11 +7,11 @@ import time
 import uuid
 from itertools import combinations
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from .config import AUDIO, MUSIC, TRASH
+from .formats import open_file
 from .library import _index
 from .navidrome import rescan_after_save
 from .organize import _reindex, _rewrite_history
@@ -20,6 +20,7 @@ from .store import _lock, log_entry
 from .text import fold
 
 router = APIRouter()
+LOSSLESS = {".flac", ".wav", ".aiff", ".aif", ".dsf", ".wv", ".ape"}
 
 
 def _norm(text: str) -> str:
@@ -34,7 +35,7 @@ def _describe(a: dict) -> dict:
         size += f.stat().st_size
         formats.add(f.suffix[1:].upper())
         try:
-            m = mutagen.File(f, easy=True)
+            m = open_file(f)
         except Exception:
             m = None
         title = (m.tags.get("title") if m is not None and m.tags is not None else None) or [f.stem]
@@ -42,7 +43,8 @@ def _describe(a: dict) -> dict:
         info = getattr(m, "info", None)
         if getattr(info, "bitrate", None):
             rates.append(info.bitrate)
-        lossless &= f.suffix.lower() == ".flac" or getattr(info, "codec", "") == "alac"
+        lossless &= (f.suffix.lower() in LOSSLESS or getattr(info, "codec", "") == "alac"
+                     or "Lossless" in getattr(info, "codec_name", ""))
     return {"path": a["path"], "album": a["album"], "artist": a.get("albumartist") or a.get("artist", ""),
             "tracks": a["tracks"], "first": a["first"], "cv": a.get("cv", 0), "formats": sorted(formats),
             "bitrate": round(sum(rates) / len(rates) / 1000) if rates else None, "size": size, "lossless": lossless,

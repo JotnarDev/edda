@@ -12,10 +12,10 @@ import re
 from collections import Counter
 from pathlib import Path
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from .formats import open_file
 from .library import ALBUM_FIELDS, FIELDS, track_order
 from .navidrome import rescan_after_save
 from .paths import audio_files, disc_number, rel, safe
@@ -60,7 +60,7 @@ def check_ops(ops: Ops):
 
 def _read(f) -> dict:
     try:
-        m = mutagen.File(f, easy=True)
+        m = open_file(f)
     except Exception:
         return {}
     if m is None or m.tags is None:

@@ -5,11 +5,11 @@ import threading
 import time
 from pathlib import Path
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 
 from .config import AUDIO, DATA, MUSIC, TRASH
 from .covers import album_images, cover_quality, cover_version, has_cover
+from .formats import open_file
 from .lyrics import lyrics_state, translation_lang
 from .paths import album_dir, audio_files, disc_dirs, disc_number, rel, safe
 
@@ -32,7 +32,7 @@ _index = {"albums": [], "ready": False, "when": 0}
 
 def read_tags(f: Path) -> dict:
     try:
-        m = mutagen.File(f, easy=True)
+        m = open_file(f)
     except Exception as e:  # unreadable file: show it, don't crash the album
         return {"file": rel(f), "error": str(e), "tags": {}}
     tags = {}

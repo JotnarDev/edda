@@ -14,12 +14,12 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-import mutagen
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from . import arrivals, settings
 from .config import AUDIO, MUSIC
+from .formats import open_file
 from .library import _index, _index_lock, album_entry, track_order
 from .navidrome import rescan_after_save
 from .paths import audio_files, disc_dirs, disc_number, rel, safe
@@ -136,7 +136,7 @@ def plan_album(path: str, tpl: str) -> dict:
     tags = {}
     for f in files:
         try:
-            m = mutagen.File(f, easy=True)
+            m = open_file(f)
             tags[f] = dict(m.tags or {}) if m is not None else {}
         except Exception:
             tags[f] = {}

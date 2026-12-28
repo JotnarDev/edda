@@ -9,5 +9,10 @@ gen -c:a flac silence.flac
 gen -c:a aac -b:a 64k silence.m4a
 gen -c:a libopus -b:a 32k silence.opus
 gen -c:a libvorbis -q:a 0 silence.ogg
+gen -c:a pcm_s16le -ar 8000 -ac 1 silence.wav
+gen -c:a pcm_s16be -ar 8000 -ac 1 silence.aiff
+gen -c:a wavpack -ar 8000 -ac 1 silence.wv
+gen -c:a wmav2 -b:a 32k silence.wma
+apk add --no-cache python3 >/dev/null && python3 make_raw.py
 chown "$(stat -c %u:%g make.sh)" silence.*  # not root-owned on the host
 ls -l
