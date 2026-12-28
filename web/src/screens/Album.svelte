@@ -161,7 +161,6 @@
         </div>
         </div>
         <div class="row acts">
-          <Button icon="travel_explore" onclick={() => (tab = 'mb')}>{t('Compare with MusicBrainz')}</Button>
           <Button variant="neutral" icon="image" onclick={() => (picker = true)} disabled={app.cfg.readOnly}>{t('Change cover')}</Button>
           <Button variant="neutral" icon="drive_file_move" href={href('organize', { album: ed.data.path })}>{t('Rename files')}</Button>
           {#if app.cfg.replaygain}
