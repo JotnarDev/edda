@@ -117,7 +117,7 @@
   .hero h1 { font-size: clamp(28px, 3vw, 40px); }
   .score { font-size: 44px; line-height: 1; }
   .score span { font-size: 22px; margin-left: 2px; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 4px; padding: 8px; }
   .stat { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; min-width: 0; color: var(--on); text-decoration: none; transition: background .2s; }
   .stat:hover { background: var(--s); text-decoration: none; }
   .st { display: flex; flex-direction: column; flex: 1; min-width: 0; }
@@ -151,6 +151,7 @@
     .stat { padding: 8px; gap: 8px; }
     .si { display: none; }
     .line { flex-direction: column; gap: 0; font-size: 13px; }
+    .line .ellipsis { white-space: normal; max-width: 100%; }
     .recent { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   }
   @media (max-width: 480px) { .recent { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
