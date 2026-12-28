@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 (2026-12-28)
 
 - MusicBrainz editions show the flag of their country; hovering says which one.
 
