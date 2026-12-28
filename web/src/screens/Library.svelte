@@ -80,7 +80,7 @@
 
   <div class="chips">
     {#each FILTERS as [k, l] (k)}
-      <FilterChip selected={filter === k} count={k === 'all' ? null : counts[k]} onclick={() => (filter = k)}>{l}</FilterChip>
+      <FilterChip selected={filter === k} count={k === 'all' ? null : counts[k]} disabled={k !== 'all' && k !== filter && !counts[k]} onclick={() => (filter = k)}>{l}</FilterChip>
     {/each}
   </div>
 
