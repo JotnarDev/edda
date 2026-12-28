@@ -3,6 +3,14 @@
   "Support Edda": "Apoya a Edda",
   "Edda is free. If it helps you, you can invite its developer to a coffee.": "Edda es gratis. Si te sirve, puedes invitar a un café a quien la desarrolla.",
   "Support on Ko-fi": "Apoyar en Ko-fi",
+  "What the health score counts": "Qué cuenta en la nota de salud",
+  "Also used by “To review” and by complete artists.": "También lo usan «Por revisar» y los artistas completos.",
+  "Cover": "Carátula",
+  "MusicBrainz match": "Enlace con MusicBrainz",
+  "Tags without problems": "Etiquetas sin problemas",
+  "Lyrics must be synchronized": "Las letras deben estar sincronizadas",
+  "Artist biography": "Biografía del artista",
+  "{d} of {n} songs have synced lyrics": "{d} de {n} canciones tienen letra sincronizada",
   "{d} of {n} songs have lyrics": "{d} de {n} canciones tienen letra",
   "File check": "Revisión de archivos",
   "Plays every song through to find broken and cut-short files, and lossless files that look made from a lossy copy. Nothing is changed.": "Reproduce cada canción entera para encontrar archivos rotos o cortados, y archivos sin pérdida que parecen hechos a partir de una copia comprimida. No cambia nada.",
@@ -682,6 +690,10 @@
     [
       "^these are no longer copies of the same song: look again$",
       "ya no son copias de la misma canción: búscalas otra vez"
+    ],
+    [
+      "^unknown kind of check$",
+      "tipo de comprobación desconocido"
     ],
     [
       "^(\\d+) file\\(s\\) look read-only$",

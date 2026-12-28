@@ -2,7 +2,7 @@
   import { api, post } from '../lib/api.js';
   import { t, tServer } from '../lib/i18n.js';
   import { fetchLyrics, lyricsJob } from '../lib/jobs.svelte.js';
-  import { lyricsFull, lyTotal } from '../lib/review.js';
+  import { checksOf, lyricsFull, lyTotal } from '../lib/review.js';
   import { app, fail, loadDash } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
   import Dialog from '../lib/ui/Dialog.svelte';
@@ -13,7 +13,7 @@
   let facts = $state(true), summary = $state(app.cfg.ai), logo = $state(true), lyrics = $state(true);
   let timer;
 
-  const lyricAlbums = $derived((app.dash?.artists || []).flatMap((a) => a.albums).filter((al) => lyTotal(al.ly) && !lyricsFull(al)).map((al) => al.path));
+  const lyricAlbums = $derived((app.dash?.artists || []).flatMap((a) => a.albums).filter((al) => lyTotal(al.ly) && !lyricsFull(al, checksOf(app.dash))).map((al) => al.path));
   const warm = $derived(app.dash?.discoWarm);
 
   async function poll() {

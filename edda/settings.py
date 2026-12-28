@@ -35,7 +35,10 @@ SETTINGS = {
     "lidarr_url": ("LIDARR_URL", ""),
     "lidarr_key": ("LIDARR_API_KEY", ""),
     "genre_split_slash": ("EDDA_GENRE_SPLIT_SLASH", False),  # "Pop/Rock" counts as two genres
+    "health_checks": ("EDDA_HEALTH_CHECKS", ""),  # what the health score counts, comma separated (empty: the default)
 }
+HEALTH_CHECKS = ("cover", "mb", "genre", "tags", "lyrics", "synced", "photo", "summary", "facts", "logo")
+HEALTH_DEFAULT = HEALTH_CHECKS[:5]  # the albums; the rest is a choice
 # never sent back to the browser, nor written into a backup (a webhook URL usually carries its own token)
 SECRET = {"navidrome_password", "webhook_url", "jellyfin_key", "plex_token", "lidarr_key"}
 # saved secret -> the address it belongs to: a new address needs the secret typed again
@@ -68,6 +71,16 @@ def get(key: str):
     if locked(key):
         return _cast(default, os.environ[env])
     return _read().get(key, default)
+
+
+def _checks(text: str) -> list[str]:
+    return [k.strip() for k in text.split(",") if k.strip() and k.strip() != "none"]
+
+
+def health_checks() -> list[str]:
+    """What counts, in a fixed order; "none" is nothing at all."""
+    text = get("health_checks").strip()
+    return [k for k in HEALTH_CHECKS if k in _checks(text)] if text else list(HEALTH_DEFAULT)
 
 
 def _server(data: dict | None = None) -> tuple[str, str]:
@@ -119,6 +132,8 @@ def write_settings(req: SettingsUpdate):
                 if key == "rename_template" and value:
                     from .organize import check_template  # here: organize reads these settings
                     value = check_template(value)
+                if key == "health_checks" and set(_checks(value)) - set(HEALTH_CHECKS):
+                    raise HTTPException(400, "unknown kind of check")
                 if key.endswith("_url") and value and not value.startswith(("http://", "https://")):
                     raise HTTPException(400, "the address must start with http:// or https://")
                 if key == "process_at" and value and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):

@@ -1,25 +1,20 @@
 // Library health and the review queue, both worked out from /api/dashboard.
 import { t, tServer } from './i18n.js';
 
-import { lyCovered, lyDone, lyricsFull, lyTotal } from './health.js';
+import { DEFAULT_CHECKS, factsOk, lyCovered, lyDone, lyricsFull, lyTotal, results, score } from './health.js';
 
-export { lyDone, lyricsFull, lyTotal };
-export const factsOk = (a) => Object.values(a.facts).every(Boolean);
+export { factsOk, lyDone, lyricsFull, lyTotal };
+export const checksOf = (dash) => dash?.checks || DEFAULT_CHECKS;
 
 /** Share of checks that pass, 0..100, and the counts behind it. */
 export function health(dash, cfg) {
   if (!dash) return null;
-  const A = dash.artists, albums = A.flatMap((a) => a.albums);
-  const checks = [
-    ...albums.flatMap((al) => [al.cover, al.mb, al.genre, !al.problems.length, lyricsFull(al)]),
-    ...A.flatMap((a) => [a.photo, a.summary, factsOk(a), ...(cfg.skald ? [a.logo] : [])]),
-  ];
-  const ok = checks.filter(Boolean).length;
+  const A = dash.artists, albums = A.flatMap((a) => a.albums), checks = checksOf(dash);
   const tracks = albums.reduce((s, al) => s + lyTotal(al.ly), 0);
   return {
-    score: checks.length ? Math.round((100 * ok) / checks.length) : 100,
+    score: score(results(dash, checks, cfg.skald)),
     artists: A.length, albums: albums.length, tracks,
-    withLyrics: albums.reduce((s, al) => s + lyCovered(al.ly), 0),
+    withLyrics: albums.reduce((s, al) => s + lyCovered(al.ly, checks), 0),
     matched: albums.filter((al) => al.mb).length,
     covers: albums.filter((al) => al.cover).length,
     tagsOk: albums.filter((al) => !al.problems.length).length,
@@ -46,26 +41,27 @@ export const KINDS = {
 export function queue(dash, cfg) {
   if (!dash) return [];
   const out = [];
+  const checks = checksOf(dash), on = (k) => checks.includes(k);
   for (const a of dash.artists) {
     for (const al of a.albums) {
       const base = { artist: a.name, album: al.path, first: al.first, cv: al.cv, title: al.album, sub: `${a.name}${al.date ? ' · ' + al.date : ''}` };
-      if (al.problems.length) out.push({ ...base, id: 'tags:' + al.path, kind: 'tags', detail: al.problems.map(tServer).join(', ') });
-      if (!al.cover) out.push({ ...base, id: 'cover:' + al.path, kind: 'cover' });
-      else if (al.cq) out.push({ ...base, id: 'coverq:' + al.path, kind: 'coverq', detail: al.cq === 'small' ? t('The cover is under 500 px') : t('The cover is heavily compressed') });
-      if (!al.mb) out.push({ ...base, id: 'mb:' + al.path, kind: 'mb' });
-      if (lyTotal(al.ly) && !lyricsFull(al)) {
-        out.push({ ...base, id: 'lyrics:' + al.path, kind: 'lyrics', detail: t('{d} of {n} songs have lyrics', { d: lyCovered(al.ly), n: lyTotal(al.ly) }) });
+      if (on('tags') && al.problems.length) out.push({ ...base, id: 'tags:' + al.path, kind: 'tags', detail: al.problems.map(tServer).join(', ') });
+      if (!al.cover) { if (on('cover')) out.push({ ...base, id: 'cover:' + al.path, kind: 'cover' }); }
+      else if (on('cover') && al.cq) out.push({ ...base, id: 'coverq:' + al.path, kind: 'coverq', detail: al.cq === 'small' ? t('The cover is under 500 px') : t('The cover is heavily compressed') });
+      if (on('mb') && !al.mb) out.push({ ...base, id: 'mb:' + al.path, kind: 'mb' });
+      if (on('lyrics') && lyTotal(al.ly) && !lyricsFull(al, checks)) {
+        out.push({ ...base, id: 'lyrics:' + al.path, kind: 'lyrics', detail: t(on('synced') ? '{d} of {n} songs have synced lyrics' : '{d} of {n} songs have lyrics', { d: lyCovered(al.ly, checks), n: lyTotal(al.ly) }) });
       }
-      if (!al.genre) out.push({ ...base, id: 'genre:' + al.path, kind: 'genre' });
+      if (on('genre') && !al.genre) out.push({ ...base, id: 'genre:' + al.path, kind: 'genre' });
     }
     const base = { artist: a.name, title: a.name, sub: t('Artist'), isArtist: true, photo: a.photo };
-    if (!a.photo) out.push({ ...base, id: 'photo:' + a.name, kind: 'photo' });
-    if (!factsOk(a)) {
+    if (on('photo') && !a.photo) out.push({ ...base, id: 'photo:' + a.name, kind: 'photo' });
+    if (on('facts') && !factsOk(a)) {
       const miss = Object.entries(a.facts).filter(([, v]) => !v).map(([k]) => ({ started: t('years'), country: t('country'), type: t('type'), genre: t('genre') })[k]);
       out.push({ ...base, id: 'facts:' + a.name, kind: 'facts', detail: t('Missing: {list}', { list: miss.join(', ') }) });
     }
-    if (!a.summary && cfg.ai) out.push({ ...base, id: 'summary:' + a.name, kind: 'summary' });
-    if (!a.logo && cfg.skald) out.push({ ...base, id: 'logo:' + a.name, kind: 'logo' });
+    if (on('summary') && !a.summary && cfg.ai) out.push({ ...base, id: 'summary:' + a.name, kind: 'summary' });
+    if (on('logo') && !a.logo && cfg.skald) out.push({ ...base, id: 'logo:' + a.name, kind: 'logo' });
     if (a.disco && a.disco.total && a.disco.have < a.disco.total) {
       out.push({ ...base, id: 'disco:' + a.name, kind: 'disco',
         detail: t('Missing: {list}', { list: a.disco.missing.map((m) => `${m.title}${m.year ? ' (' + m.year + ')' : ''}`).join(', ') }) });

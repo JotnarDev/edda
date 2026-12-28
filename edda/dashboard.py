@@ -4,6 +4,7 @@ import time
 
 from fastapi import APIRouter
 
+from . import settings
 from .artists import read_info
 from .config import MUSIC
 from .library import _index
@@ -86,4 +87,5 @@ def dashboard():
                         "mb": bool(a.get("mbid")), "genre": bool(a.get("genre")),
                         "problems": [p for p in a["problems"] if p != "no cover"], "ly": a.get("ly")} for a in albums],
         })
-    return {"artists": artists, "ready": _index.get("ready", False), "discoWarm": _disco_warm}
+    return {"artists": artists, "ready": _index.get("ready", False), "discoWarm": _disco_warm,
+            "checks": settings.health_checks()}
