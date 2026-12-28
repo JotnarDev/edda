@@ -31,7 +31,8 @@ def test_save_writes_tags_and_logs_previous_values(client):
     assert t["genre"] == ["Rock", "Metal"]  # ";" splits genre and artist into several values
     (entry,) = history_lines()
     assert entry["id"] == res["history_id"]
-    assert entry["files"] == [{"file": MP3_1, "before": {"title": ["First"], "genre": ["Rock"]}, "had_cover": None}]
+    assert entry["files"] == [{"file": MP3_1, "before": {"title": ["First"], "genre": ["Rock"]}, "had_cover": None,
+                               "after": {"title": ["Primero"], "genre": ["Rock", "Metal"]}}]
 
 
 def test_empty_value_removes_the_tag(client):
@@ -105,7 +106,7 @@ def test_cover_replaces_folder_image_and_undo_brings_it_back(client):
     assert FLAC(MUSIC / FLAC_1).pictures
     assert (folder / "cover.jpg").read_bytes() != old_folder_img
     entry = history_lines()[-1]
-    assert entry["folder"] == {"moved": ["cover.jpg"], "written": "cover.jpg"}
+    assert entry["folder"]["moved"] == ["cover.jpg"] and entry["folder"]["written"] == "cover.jpg"
 
     client.post(f"/api/undo/{res['history_id']}")
     assert (folder / "cover.jpg").read_bytes() == old_folder_img

@@ -6,6 +6,7 @@ A part in [brackets] disappears when any field inside it is empty. An album is a
 tracks must land in the same folder; the folder is moved whole (covers and other files go with it) and
 each track takes its sidecars (Song.lrc, Song.es.lrc…) along.
 """
+import hashlib
 import os
 import re
 import time
@@ -235,8 +236,37 @@ def _rewrite_history(mapping: dict[str, str], skip: str):
         for fe in e.get("replaygain", []):
             fe["file"] = m(fe["file"])
         for ly in e.get("lyrics", []):
-            ly["dir"] = m(ly["dir"])
+            _move_lyrics(ly, mapping, m)
     rewrite_history(entries)
+
+
+def _move_lyrics(ly: dict, mapping: dict, move):
+    """Point a lyrics entry at the files' new names, remembering the ones its backups are saved under."""
+    old_dir, new_dir, names = ly["dir"], move(ly["dir"]), {}
+    stems = {}  # the songs renamed in that folder, so a sidecar that is not on disk now follows its song too
+    for a, b in mapping.items():
+        if os.path.dirname(a) == old_dir and Path(a).suffix.lower() in AUDIO:
+            stems[Path(a).stem] = (Path(b).stem, os.path.dirname(b))
+    for name in [*ly["moved"], ly.get("written")]:
+        if not name:
+            continue
+        target = mapping.get(f"{old_dir}/{name}")
+        stem = next((s for s in sorted(stems, key=len, reverse=True) if name.startswith(s + ".")), None)
+        if target:
+            names[name], new_dir = os.path.basename(target), os.path.dirname(target)
+        elif stem:
+            names[name], new_dir = stems[stem][0] + name[len(stem):], stems[stem][1]
+        else:
+            names[name] = name
+    saved = ly.get("bak_names", {})
+    ly.setdefault("bak", hashlib.sha1(old_dir.encode()).hexdigest()[:10])
+    ly["bak_names"] = {names[n]: saved.get(n, n) for n in ly["moved"]}
+    ly["moved"] = [names[n] for n in ly["moved"]]
+    if ly.get("written"):
+        ly["written"] = names[ly["written"]]
+    if "after" in ly:
+        ly["after"] = {names.get(n, n): v for n, v in ly["after"].items()}
+    ly["dir"] = new_dir
 
 
 def _rewrite_genres(old: str, new: str):
@@ -308,6 +338,22 @@ def undo_rename(e: dict) -> int:
     folder = safe(new)
     if not folder.is_dir():
         raise HTTPException(409, f"{new!r} is no longer there: it was moved or deleted after the rename")
+    ours = {b for _, b in r["pairs"]}
+    taken = [a for a, b in r["pairs"] if a != b and a not in ours and (folder / a).exists()
+             and not ((folder / b).exists() and os.path.samefile(folder / a, folder / b))]
+    if taken:
+        raise HTTPException(409, f"Not undone: {taken[0]!r} exists again, and it would be overwritten")
+    added = []  # lyrics written since the rename: they go back with their song
+    names = sorted(x.name for x in folder.iterdir() if x.is_file())
+    for a, b in r["pairs"]:
+        if Path(b).suffix.lower() in AUDIO and (folder / b).is_file():
+            for s in sidecars(folder / b, names):
+                if s not in ours:
+                    target = Path(a).stem + s[len(Path(b).stem):]
+                    if (folder / target).exists():
+                        raise HTTPException(409, f"Not undone: {target!r} exists again, and it would be overwritten")
+                    added.append((target, s))
+    pairs = [*r["pairs"], *added]
     if new != old:
         back = safe(old)
         if back.exists() and not os.path.samefile(back, folder):
@@ -321,9 +367,9 @@ def undo_rename(e: dict) -> int:
         _tidy(folder.parent, back.parent)
         folder = back
     present = {x.name for x in folder.iterdir()}
-    _rename_all(folder, [(b, a) for a, b in r["pairs"] if b in present])
+    _rename_all(folder, [(b, a) for a, b in pairs if b in present])
     mapping = {new: old} if new != old else {}
-    for a, b in r["pairs"]:
+    for a, b in pairs:
         mapping[f"{new}/{b}"] = f"{old}/{a}"
     _rewrite_history(mapping, e["id"])
     if new != old:

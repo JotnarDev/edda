@@ -15,6 +15,7 @@ from mutagen.id3 import ID3
 from pydantic import BaseModel
 
 from . import config
+from .changes import record
 from .config import AUDIO, COVERS_BAK, LRCLIB, MUSIC, TRASH, UA
 from .paths import audio_files, rel, safe
 from .store import _lock, log_entry, stopping
@@ -162,7 +163,9 @@ def write_lyrics(f: Path, kind: str | None, text: str, entry: dict, only: str | 
     if kind:
         files[kind].write_text(text.strip() + "\n", encoding="utf-8")
         written = files[kind].name
-    entry.setdefault("lyrics", []).append({"dir": rel(f.parent), "moved": moved, "written": written})
+    done = {"dir": rel(f.parent), "moved": moved, "written": written, "bak": bak.name}
+    entry.setdefault("lyrics", []).append(done)
+    record({"album": rel(f.parent), "lyrics": [done]})  # now: a long job logs its entry much later
 
 
 

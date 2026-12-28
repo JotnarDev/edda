@@ -446,6 +446,34 @@
   },
   "_patterns": [
     [
+      "^Not undone, so that newer changes are kept\\. Undo these first: (.*)$",
+      "No se ha deshecho, para conservar cambios más nuevos. Deshaz antes: $1"
+    ],
+    [
+      "^Not undone: (.*) is no longer there$",
+      "No se ha deshecho: $1 ya no está"
+    ],
+    [
+      "^Not undone: (.*) is not writable$",
+      "No se ha deshecho: no hay permiso de escritura en $1"
+    ],
+    [
+      "^Not undone: (.*) was changed since then, and that change would be lost$",
+      "No se ha deshecho: $1 ha cambiado desde entonces y ese cambio se perdería"
+    ],
+    [
+      "^Not undone: the backup of the pictures is missing$",
+      "No se ha deshecho: falta el respaldo de las imágenes"
+    ],
+    [
+      "^Not undone: the backup of (.*) is missing$",
+      "No se ha deshecho: falta el respaldo de $1"
+    ],
+    [
+      "^Not undone: (.*) exists again, and it would be overwritten$",
+      "No se ha deshecho: $1 vuelve a existir y se sobrescribiría"
+    ],
+    [
       "^(\\d+) files? not writable$",
       "$1 archivo(s) sin permiso de escritura"
     ],
