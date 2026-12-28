@@ -152,6 +152,11 @@
           <Segmented label={t('Language')} bind:value={uiLang} options={Object.entries(LANGS).map(([k, v]) => ({ value: k, label: v }))} onchange={setLang} /></div>
         <div class="setting"><div class="d"><b>{t('Theme')}</b></div>
           <Segmented label={t('Theme')} bind:value={theme} options={[{ value: 'light', label: t('Light') }, { value: 'dark', label: t('Dark') }, { value: 'system', label: t('System') }]} onchange={setTheme} /></div>
+        {#if s}
+          <div class="setting"><div class="d"><b>{t('Split genres on "/" too')}</b><span>{t('Off: “Pop/Rock” is one genre. Turn it on if your files use “/” between genres. No file is changed by this.')}</span></div>
+            {#if s.genre_split_slash.locked}{@render env(s.genre_split_slash.env)}{/if}
+            <Switch checked={s.genre_split_slash.value} label={t('Split genres on "/" too')} disabled={s.genre_split_slash.locked || app.cfg.readOnly} onchange={(v) => toggle('genre_split_slash', v)} /></div>
+        {/if}
         <div class="setting"><div class="d"><b>{t('Keyboard shortcuts')}</b>
           <span><kbd>/</kbd> {t('search')} · <kbd>s</kbd> {t('save')} · <kbd>z</kbd> {t('undo the last change')} · <kbd>j</kbd> <kbd>k</kbd> {t('next and previous album')}</span></div></div>
       </section>

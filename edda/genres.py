@@ -22,7 +22,7 @@ from fastapi import APIRouter, HTTPException, Request
 from PIL import Image
 from pydantic import BaseModel
 
-from . import config
+from . import config, settings
 from .caching import cached_file
 from .covers import cover_bytes, fetch_image, normalize_image
 from .library import _index, refresh_album_in_index
@@ -40,8 +40,13 @@ def key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", s) or name.casefold().strip()
 
 
-def split(value: str) -> list:
-    return [g.strip() for g in re.split(r"[;/]", value or "") if g.strip()]
+def separators() -> str:
+    """";" separates genres. "/" is part of names such as "Pop/Rock" unless the setting says otherwise."""
+    return "[;/]" if settings.get("genre_split_slash") else ";"
+
+
+def split(value: str, sep: str) -> list:
+    return [g.strip() for g in re.split(sep, value or "") if g.strip()]
 
 
 def _dir():
@@ -117,8 +122,9 @@ def _is_mosaic(k: str, m: dict, img) -> bool:
 def collect() -> list:
     """Every genre spelling in the index, with its albums."""
     found: dict = {}
+    sep = separators()
     for a in _index["albums"]:
-        for g in split(a.get("genre", "")):
+        for g in split(a.get("genre", ""), sep):
             e = found.setdefault(g, {"name": g, "albums": [], "artists": set(), "tracks": 0})
             e["albums"].append(a)
             e["artists"].add(a.get("albumartist") or a.get("artist") or "")
@@ -306,7 +312,8 @@ def rename(req: GenreRename):
     if not to or not olds or ";" in to:
         raise HTTPException(400, "give the genres to change and one new name")
     olds_cf = {n.casefold() for n in olds}
-    albums = [a for a in _index["albums"] if any(g.casefold() in olds_cf for g in split(a.get("genre", "")))]
+    sep = separators()
+    albums = [a for a in _index["albums"] if any(g.casefold() in olds_cf for g in split(a.get("genre", ""), sep))]
     written, errors, ids = 0, [], []
     with _lock:
         for a in albums:
@@ -319,7 +326,7 @@ def rename(req: GenreRename):
                         continue
                     old = [str(x) for x in m.tags["genre"]]
                     new = []
-                    for g in (x for v in old for x in split(v)):
+                    for g in (x for v in old for x in split(v, sep)):
                         g = to if g.casefold() in olds_cf else g
                         if g.casefold() not in (n.casefold() for n in new):
                             new.append(g)

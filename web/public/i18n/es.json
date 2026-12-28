@@ -3,6 +3,8 @@
   "Support Edda": "Apoya a Edda",
   "Edda is free. If it helps you, you can invite its developer to a coffee.": "Edda es gratis. Si te sirve, puedes invitar a un café a quien la desarrolla.",
   "Support on Ko-fi": "Apoyar en Ko-fi",
+  "Split genres on \"/\" too": "Separar géneros también por \"/\"",
+  "Off: “Pop/Rock” is one genre. Turn it on if your files use “/” between genres. No file is changed by this.": "Apagado: «Pop/Rock» es un solo género. Actívalo si tus archivos usan «/» entre géneros. No cambia ningún archivo.",
   "{n} other file moved": "{n} archivo más movido",
   "{n} other files moved": "{n} archivos más movidos",
   "Sync with the song": "Sincronizar con la canción",

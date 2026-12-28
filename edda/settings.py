@@ -34,6 +34,7 @@ SETTINGS = {
     "plex_token": ("PLEX_TOKEN", ""),
     "lidarr_url": ("LIDARR_URL", ""),
     "lidarr_key": ("LIDARR_API_KEY", ""),
+    "genre_split_slash": ("EDDA_GENRE_SPLIT_SLASH", False),  # "Pop/Rock" counts as two genres
 }
 # never sent back to the browser, nor written into a backup (a webhook URL usually carries its own token)
 SECRET = {"navidrome_password", "webhook_url", "jellyfin_key", "plex_token", "lidarr_key"}

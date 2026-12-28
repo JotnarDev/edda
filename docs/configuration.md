@@ -69,6 +69,7 @@ All settings are environment variables; [`.env.example`](../.env.example) docume
 | `GEMINI_API_KEY` / `EDDA_AI_API_KEY` | off | Key for the AI (Gemini's free tier works; a local Ollama needs none) |
 | `EDDA_AI_BASE_URL` / `EDDA_AI_MODEL` | — | OpenAI-compatible endpoint (e.g. `http://ollama:11434/v1`) and model |
 | `EDDA_RENAME_TEMPLATE` | `{albumartist}/{album}/[{disc}-]{track} - {title}` | How **Organize** names folders and files; also set from the interface |
+| `EDDA_GENRE_SPLIT_SLASH` | `false` | Count `Pop/Rock` as two genres; also set from the interface |
 | `EDDA_TRANSLATE_TO` | off | Language to translate lyrics into (`es`, `de`, `pt-BR`…), saved as `Song.<lang>.lrc` |
 | `EDDA_SKALD` | `false` | Turn on the Skald integration (see below) |
 | `NAVIDROME_URL` / `_USER` / `_PASSWORD` | off | Navidrome connection; easier from **Settings** in the interface |
