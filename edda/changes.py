@@ -109,6 +109,18 @@ def _later(e: dict, entries: list[dict]) -> list[dict]:
     return [x for x in entries[at + 1:] if not x.get("undone")]
 
 
+def check_group(group: list[dict], entries: list[dict]):
+    """Raise 409 if something newer, outside the group, touched what the group did. Entries of the group may
+    overlap: they are undone newest first."""
+    ids = {e["id"] for e in group}
+    by = {}
+    for e in group:
+        keys = {t.key for t in targets(e)}
+        by.update({x["id"]: x for x in _later(e, entries) if x["id"] not in ids and keys & {t.key for t in targets(x)}})
+    if by:
+        _blocked([x for x in entries if x["id"] in by])
+
+
 def check_undo(e: dict, entries: list[dict]):
     """Raise 409 before anything is written if undoing this entry would lose something."""
     later = _later(e, entries)

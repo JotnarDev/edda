@@ -44,9 +44,13 @@ export async function refresh() {
 }
 
 /** Undo one history entry, with a toast; refreshes the shared data. */
-export async function undo(id) {
-  const r = await post('/api/undo/' + id);
-  toast([tn(r.restored, 'Restored {n} file.', 'Restored {n} files.'), ...(r.warnings || []).map(tServer)].join(' '));
+export const undo = async (id) => restored(await post('/api/undo/' + id));
+/** Undo the entries of one line of the history, newest first. */
+export const undoGroup = async (ids) => restored(await post('/api/undo-group', { ids }));
+
+async function restored(r) {
+  const stopped = r.error ? [t('Undid {n} of {total}, then stopped.', { n: r.done, total: r.total }), tServer(r.error)] : [];
+  toast([tn(r.restored, 'Restored {n} file.', 'Restored {n} files.'), ...(r.warnings || []).map(tServer), ...stopped].join(' '));
   app.stamp = Date.now();
   app.undone++;
   await refresh();

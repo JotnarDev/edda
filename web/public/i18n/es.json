@@ -1,4 +1,10 @@
 {
+  "Undid {n} of {total}, then stopped.": "Se deshicieron {n} de {total} y se detuvo.",
+  "Folder": "Carpeta",
+  "File name": "Nombre de archivo",
+  "(empty)": "(vacío)",
+  "changed": "cambiado",
+  "No details were kept for this change.": "No se guardaron detalles de este cambio.",
   "Showing {a} of {b} albums": "Mostrando {a} de {b} álbumes",
   "Show all": "Mostrar todos",
   "Support Edda on Ko-fi": "Apoyar Edda en Ko-fi",

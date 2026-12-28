@@ -11,7 +11,7 @@ export function historyText(h) {
     case 'nfo': return `NFO · ${tn(h.files, '{n} file', '{n} files')}`;
     case 'duplicate': return h.what ? t('Set aside as repeated: {file}', { file: h.what }) : t('Duplicate copy set aside');
     case 'rename': return h.what ? t('Moved from {path}', { path: h.what }) : t('Files renamed');
-    case 'lyrics': return `${t('Lyrics')} · ${tServer(h.what || '')}${h.lyrics > 1 ? ' · ' + tn(h.lyrics, '{n} song', '{n} songs') : ''}`;
+    case 'lyrics': return [t('Lyrics'), h.what ? tServer(h.what) : '', h.lyrics > 1 ? tn(h.lyrics, '{n} song', '{n} songs') : ''].filter(Boolean).join(' · ');
     default: return (h.what ? tServer(h.what) + ' · ' : '') + tn(h.files, 'Tags of {n} file', 'Tags of {n} files') + (h.cover ? ' · ' + t('cover') : '');
   }
 }
