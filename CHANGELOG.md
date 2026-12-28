@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New fields: composer, conductor, performer, comment, ISRC, BPM and rating.
+- New formats: WAV, AIFF, DSF, WavPack, Monkey's Audio and WMA.
+- The history is paged and filtered on the server: no more 200-entry limit.
+- Fix: label, catalog number, original date and other fields could not be saved into m4a files.
 - Undo never overwrites or deletes something newer: it says which changes to undo first. An undone entry is not
   applied twice.
 - Changing the cover keeps the other embedded pictures (back cover, booklet, disc), and undo restores all of them.
