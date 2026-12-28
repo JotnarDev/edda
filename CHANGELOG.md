@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Undo never overwrites or deletes something newer: it says which changes to undo first. An undone entry is not
+  applied twice.
+- Changing the cover keeps the other embedded pictures (back cover, booklet, disc), and undo restores all of them.
+- Fields with several values stay separate values when saving and undoing.
+- MP3 files keep their ID3 version: v2.3 is no longer rewritten as v2.4.
+- Titles in Japanese, Russian, Korean, Greek and other scripts are no longer taken for one another.
+- `CD1` / `CD2` subfolders are one multi-disc album.
+- Fix: renaming to a very long name could leave a song hidden under a temporary name.
+
 ## 0.1.0 (2026-12-27)
 
 First version meant for other people, extracted from a home server setup.
