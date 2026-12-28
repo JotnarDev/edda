@@ -27,7 +27,7 @@ First version meant for other people, extracted from a home server setup.
 - The Skald integration is optional (`EDDA_SKALD`), and so is the external lyrics job cache; texts talk about
   "your music server" instead of Navidrome only.
 - New interface (Svelte 5 + Vite, Material 3 look shared with Skald): a dashboard with the library's health and
-  what to review next, a review queue with one-click fixes, desktop and phone layouts, light and dark themes,
+  what to review next, a review queue with one-click fixes, a responsive desktop layout, light and dark themes,
   global search (Ctrl K) and a history with filters.
 - Genres section: merge spellings of the same genre, rename, and give each genre an image or colour (also served to
   Skald). Genre changes are undoable like any other.
