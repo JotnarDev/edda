@@ -1,9 +1,9 @@
 // Library health and the review queue, both worked out from /api/dashboard.
 import { t, tServer } from './i18n.js';
 
-export const lyDone = (ly) => (ly ? ly.synced + ly.instrumental : 0);
-export const lyTotal = (ly) => (ly ? ly.synced + ly.instrumental + ly.plain + ly.none : 0);
-export const lyricsFull = (al) => lyTotal(al.ly) > 0 && lyDone(al.ly) === lyTotal(al.ly);
+import { lyCovered, lyDone, lyricsFull, lyTotal } from './health.js';
+
+export { lyDone, lyricsFull, lyTotal };
 export const factsOk = (a) => Object.values(a.facts).every(Boolean);
 
 /** Share of checks that pass, 0..100, and the counts behind it. */
@@ -19,7 +19,7 @@ export function health(dash, cfg) {
   return {
     score: checks.length ? Math.round((100 * ok) / checks.length) : 100,
     artists: A.length, albums: albums.length, tracks,
-    withLyrics: albums.reduce((s, al) => s + lyDone(al.ly), 0),
+    withLyrics: albums.reduce((s, al) => s + lyCovered(al.ly), 0),
     matched: albums.filter((al) => al.mb).length,
     covers: albums.filter((al) => al.cover).length,
     tagsOk: albums.filter((al) => !al.problems.length).length,
@@ -54,7 +54,7 @@ export function queue(dash, cfg) {
       else if (al.cq) out.push({ ...base, id: 'coverq:' + al.path, kind: 'coverq', detail: al.cq === 'small' ? t('The cover is under 500 px') : t('The cover is heavily compressed') });
       if (!al.mb) out.push({ ...base, id: 'mb:' + al.path, kind: 'mb' });
       if (lyTotal(al.ly) && !lyricsFull(al)) {
-        out.push({ ...base, id: 'lyrics:' + al.path, kind: 'lyrics', detail: t('{d} of {n} songs have synced lyrics', { d: lyDone(al.ly), n: lyTotal(al.ly) }) });
+        out.push({ ...base, id: 'lyrics:' + al.path, kind: 'lyrics', detail: t('{d} of {n} songs have lyrics', { d: lyCovered(al.ly), n: lyTotal(al.ly) }) });
       }
       if (!al.genre) out.push({ ...base, id: 'genre:' + al.path, kind: 'genre' });
     }

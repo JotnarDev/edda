@@ -38,6 +38,7 @@ jobs:
       - run: npm ci
       - run: npm audit --omit=dev
       - run: npm run check
+      - run: npm test
       - run: npm run build
       - name: Every interface text has a Spanish translation
         run: node scripts/i18n.mjs --check
