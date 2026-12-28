@@ -117,10 +117,12 @@
             <span class={['tiny', {okc: navStatus?.connected, err: navStatus?.error}]}>
               {!app.cfg.navidrome ? t('Not connected') : navStatus?.connected ? t('Connected') : navStatus?.error ? t('Not answering') : t('Checking…')}</span></span>
         </a>
-        <a class="app" href={href('settings', { s: 'apps' })}>
-          <span class="tile skald"><Icon name="play_arrow" fill size={20} /></span>
-          <span class="grow"><b>Skald</b><span class={['tiny', {okc: app.cfg.skald}]}>{app.cfg.skald ? t('Sharing artist info') : t('Off')}</span></span>
-        </a>
+        {#if app.cfg.skald}
+          <a class="app" href={href('settings', { s: 'apps' })}>
+            <span class="tile skald"><Icon name="play_arrow" fill size={20} /></span>
+            <span class="grow"><b>Skald</b><span class="tiny okc">{t('Sharing artist info')}</span></span>
+          </a>
+        {/if}
       </div>
       <div class="last">
         <a class={['nav', {on: route.name === 'settings'}]} href={href('settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>

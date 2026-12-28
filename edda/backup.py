@@ -16,7 +16,8 @@ from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, albumfacts, arrivals, config, settings, store
+from . import __version__, arrivals, config, settings, store
+from .skald import facts as albumfacts
 
 router = APIRouter()
 FILES = ("history.jsonl", "settings.json", "playlists.json", "arrivals.json", "album-facts.json")

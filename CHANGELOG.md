@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The health score counts what you choose; by default only the albums, and lyrics need not be synchronized.
+- Skald is a module of its own: with `EDDA_SKALD` off, the albums' "About" facts no longer run either.
 - File check: finds broken and cut-short files, and lossless files that look made from a lossy copy. The Docker image now includes ffmpeg and flac.
 - Repeated songs: found by their sound and by artist and title; a copy is set aside with its lyrics, and History puts it back.
 - Batch edit: regular expressions, letter case, one spelling of "feat.", copy a field, and tags from file names.

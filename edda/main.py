@@ -13,7 +13,6 @@ from . import (
     __version__,
     acoustid,
     ai,
-    albumfacts,
     arrivals,
     artists,
     audio,
@@ -98,7 +97,7 @@ app = FastAPI(title="Edda", version=__version__, docs_url=None, redoc_url=None, 
 app.add_middleware(limits.BodyLimit)  # added first: innermost, so the login check still comes before it
 app.middleware("http")(auth.guard)
 app.middleware("http")(headers.add_headers)  # added last, so it also covers what the guard answers
-for module in (auth, library, covers, writing, history, artists, albumfacts, lyrics, logos, skald, musicbrainz, ai, autofill,
+for module in (auth, library, covers, writing, history, artists, lyrics, logos, skald, musicbrainz, ai, autofill,
                translation, dashboard, genres, navidrome, settings, organize, batch, arrivals,
                duplicates, replaygain, acoustid, notify, servers, nfo, backup, digital, audio, integrity, songs):
     app.include_router(module.router)

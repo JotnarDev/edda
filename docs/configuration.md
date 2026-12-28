@@ -99,7 +99,8 @@ With `EDDA_AUTH=proxy` the header is only believed from `EDDA_TRUSTED_PROXIES`; 
   environment variable wins and is shown locked.
 - **Skald** (Android player): with `EDDA_SKALD=true`, endpoints under `/api/skald/*` for artist info, logo,
   discography, lyrics translations, genre images and the playlists for its home screen, and logo previews sized
-  like Skald's. Give Skald an `EDDA_API_TOKEN`.
+  like Skald's, and the “About” tab of each album (Wikipedia intro and a fun fact from the AI). Off, none of it
+  runs; what was saved stays. Give Skald an `EDDA_API_TOKEN`.
 - **External lyrics job**: `LYRICS_JOB_CACHE` can point to the JSON cache of a job that knows which songs are
   instrumental. Not needed: Edda marks instrumentals itself when LRCLIB says so.
 

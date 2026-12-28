@@ -2,7 +2,7 @@
 import httpx
 import pytest
 
-from edda import albumfacts
+from edda.skald import facts as albumfacts
 
 MB = "https://musicbrainz.org/ws/2"
 GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent"
@@ -113,3 +113,15 @@ def test_edda_page_shows_edits_and_looks_up_again(client, no_network):
     again = client.post("/api/album/facts/refresh", json={"path": ONE}).json()
     assert not again["manual"] and again["fact"] == "Recorded in a lighthouse." and again["url"].startswith("https://en.wikipedia.org/")
     assert client.get("/api/album/facts", params={"path": "Nope/Nothing"}).status_code == 404
+
+
+def test_nothing_of_it_runs_with_skald_off(client, no_network, monkeypatch):
+    """The fun facts belong to the Skald module: off means no endpoint and no lookup."""
+    from edda import config
+    monkeypatch.setattr(config, "SKALD", False)
+    album = {"path": "Artist A/Album One"}
+    assert client.get("/api/album/facts", params=album).status_code == 404
+    assert client.post("/api/album/facts", json={**album, "fact": "x"}).status_code == 404
+    assert client.post("/api/album/facts/refresh", json=album).status_code == 404
+    assert client.get("/api/skald/album", params={"artist": "Artist A", "album": "Album One"}).status_code == 404
+    assert not no_network.calls
