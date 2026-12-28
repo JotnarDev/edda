@@ -95,7 +95,8 @@ def move(old: str, new: str):
 # ------------------------------------------------------------------ the steps
 
 def _sim(a: str, b: str) -> float:
-    return SequenceMatcher(None, norm_title(a), norm_title(b)).ratio()
+    x, y = norm_title(a), norm_title(b)
+    return SequenceMatcher(None, x, y).ratio() if x and y else 0.0
 
 
 def _tracks(path: str) -> list[dict]:

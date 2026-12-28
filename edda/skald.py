@@ -121,7 +121,7 @@ def find_track(artist: str, album: str, title: str) -> Path | None:
     for a in cands:
         for f in audio_files(MUSIC / a["path"]):
             m = track_meta(f)
-            if norm_title(m["title"]) == nt or norm_title(f.stem).endswith(nt):
+            if norm_title(m["title"]) == nt or (nt and norm_title(f.stem).endswith(nt)):
                 return f
     return None
 

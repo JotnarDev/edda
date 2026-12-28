@@ -3,13 +3,13 @@ import json
 import re
 import threading
 import time
-import unicodedata
 
 import httpx
 from fastapi import APIRouter, HTTPException
 
 from .config import DISCO_FILE, MB, UA
 from .library import _index
+from .text import fold
 
 router = APIRouter()
 _mb_lock = threading.Lock()
@@ -174,8 +174,7 @@ EDITION = re.compile(r"\s*[\(\[][^\)\]]*(deluxe|remaster|reissue|edition|version
 def norm_title(t: str) -> str:
     t = EDITION.sub("", t or "")
     t = re.sub(r"\s+-\s+.*(deluxe|remaster|reissue|edition|version).*$", "", t, flags=re.I)
-    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower().replace("&", "and")
-    return re.sub(r"[^a-z0-9]+", "", t)
+    return fold(t)
 
 
 try:  # survives restarts: MusicBrainz is slow, the dashboard reads this
@@ -232,7 +231,8 @@ def disco_match(name: str, mbid: str, groups: list) -> dict:
     by_rg = {a["rgid"]: a for a in local if a.get("rgid")}
     by_title = {}
     for a in local:
-        by_title.setdefault(norm_title(a["album"]), a)
+        if norm_title(a["album"]):
+            by_title.setdefault(norm_title(a["album"]), a)
     used, out = set(), []
     for g in groups:
         a = by_rg.get(g["id"]) or by_title.get(norm_title(g.get("title", "")))

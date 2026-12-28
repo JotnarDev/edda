@@ -3,9 +3,7 @@
 Nothing is deleted: a copy moves to MUSIC_DIR/.edda-trash/<id>/, and undo in History puts it back.
 """
 import os
-import re
 import time
-import unicodedata
 import uuid
 from itertools import combinations
 
@@ -19,14 +17,14 @@ from .navidrome import rescan_after_save
 from .organize import _reindex, _rewrite_history
 from .paths import audio_files, rel, safe
 from .store import _lock, log_entry
+from .text import fold
 
 router = APIRouter()
 
 
 def _norm(text: str) -> str:
     """Case, accents and punctuation aside. Editions stay: a deluxe release is not a duplicate by its name."""
-    text = "".join(c for c in unicodedata.normalize("NFKD", text or "") if not unicodedata.combining(c))
-    return re.sub(r"[\W_]+", "", text.casefold())
+    return fold(text)
 
 
 def _describe(a: dict) -> dict:

@@ -7,7 +7,6 @@ Archive's front.
 """
 import io
 import re
-import unicodedata
 
 import httpx
 from fastapi import APIRouter, HTTPException
@@ -15,6 +14,7 @@ from PIL import Image, ImageChops, ImageStat
 
 from . import config
 from .covers import fetch_image
+from .text import fold
 
 router = APIRouter()
 ITUNES = "https://itunes.apple.com/search"
@@ -24,10 +24,9 @@ ALIKE = 20  # mean difference per channel (0-255) under which two pictures are t
 
 
 def _norm(text: str, short: bool = False) -> str:
-    text = "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
     if short:  # "(2015 Remaster)", "[Deluxe]", "- Single"
         text = _strip(text)
-    return re.sub(r"[\W_]", "", text.replace("&", "and"))
+    return fold(text)
 
 
 def _strip(title: str) -> str:
