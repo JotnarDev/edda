@@ -5,7 +5,8 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
   import { fmtNum, t, tn, tServer } from '../lib/i18n.js';
-  import { href, route } from '../lib/router.svelte.js';
+  import { confirmLeave, href, route } from '../lib/router.svelte.js';
+  import TrackTable from '../lib/table/TrackTable.svelte';
   import { app } from '../lib/state.svelte.js';
   import Cover from '../lib/ui/Cover.svelte';
   import Empty from '../lib/ui/Empty.svelte';
@@ -22,6 +23,8 @@
   let shown = $state(fresh ? 120 : left.shown);
   let sentinel = $state();
   $effect(() => { localStorage.setItem('libSort', sort); localStorage.setItem('libView', view); });
+  /** Leaving the table drops what was not saved: ask first. */
+  const setView = (v) => { if (v !== view && (view !== 'table' || confirmLeave())) view = v; };
   $effect(() => { if (route.params.q !== undefined) q = route.params.q; });
 
   const lyFull = (a) => a.ly && a.ly.synced + a.ly.instrumental === a.tracks;
@@ -68,16 +71,22 @@
   <header class="page-head">
     <div class="grow"><h1>{t('Library')}</h1>
       <p>{tn(app.albums.length, '{n} album', '{n} albums')} · {tn(new Set(app.albums.map((a) => a.artist)).size, '{n} artist', '{n} artists')}</p></div>
+    {#if view !== 'table'}
     <label class="filter"><Icon name="filter_list" size={20} /><input bind:value={q} type="search" placeholder={t('Filter albums…')} aria-label={t('Filter albums…')} /></label>
     <select class="input sort" bind:value={sort} aria-label={t('Sort by')}>
       {#each SORTS as [k, l] (k)}<option value={k}>{l}</option>{/each}
     </select>
+    {/if}
     <div class="views">
-      <IconButton icon="grid_view" label={t('Grid')} selected={view === 'grid'} onclick={() => (view = 'grid')} />
-      <IconButton icon="view_list" label={t('List')} selected={view === 'list'} onclick={() => (view = 'list')} />
+      <IconButton icon="grid_view" label={t('Grid')} selected={view === 'grid'} onclick={() => setView('grid')} />
+      <IconButton icon="view_list" label={t('List')} selected={view === 'list'} onclick={() => setView('list')} />
+      <IconButton icon="table_rows" label={t('Table')} selected={view === 'table'} onclick={() => setView('table')} />
     </div>
   </header>
 
+  {#if view === 'table'}
+    <TrackTable />
+  {:else}
   <div class="chips">
     {#each FILTERS as [k, l] (k)}
       <FilterChip selected={filter === k} count={k === 'all' ? null : counts[k]} disabled={k !== 'all' && k !== filter && !counts[k]} onclick={() => (filter = k)}>{l}</FilterChip>
@@ -112,6 +121,7 @@
     </div>
   {/if}
   {#if shown < items.length}<div bind:this={sentinel} class="muted small more">{t('Loading more…')} {fmtNum(shown)} / {fmtNum(items.length)}</div>{/if}
+  {/if}
 </div>
 
 <style>
