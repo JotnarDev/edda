@@ -83,7 +83,7 @@
   {#if s !== 'ok'}<span class="st {s}" role="img" aria-label={MARK[s].text} title={MARK[s].text}><Icon name={MARK[s].icon} size={14} fill /></span>{/if}
 {/snippet}
 
-<div class="page">
+<div class={['page', {table: view === 'table'}]}>
   <header class="page-head">
     <div class="grow"><h1>{t('Library')}</h1>
       <p>{tn(app.albums.length, '{n} album', '{n} albums')} · {tn(new Set(app.albums.map((a) => a.artist)).size, '{n} artist', '{n} artists')}</p></div>
@@ -93,8 +93,9 @@
       {#each SORTS as [k, l] (k)}<option value={k}>{l}</option>{/each}
     </select>
     {/if}
-    <IconButton icon="density_small" label={t('Compact mode')} selected={compact} onclick={() => (compact = !compact)} />
     <div class="views">
+      <IconButton icon="density_small" label={t('Compact mode')} selected={compact} onclick={() => (compact = !compact)} />
+      <span class="sep" aria-hidden="true"></span>
       <IconButton icon="grid_view" label={t('Grid')} selected={view === 'grid'} onclick={() => setView('grid')} />
       <IconButton icon="view_list" label={t('List')} selected={view === 'list'} onclick={() => setView('list')} />
       <IconButton icon="table_rows" label={t('Table')} selected={view === 'table'} onclick={() => setView('table')} />
@@ -147,6 +148,13 @@
   .filter { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--r-full); background: var(--s-low); color: var(--on-var); flex: 0 1 280px; min-width: 160px; }
   .filter input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--on); }
   .sort { width: auto; flex: none; border-radius: var(--r-full); background-color: var(--s-low); }
+  .sep { width: 1px; margin: 8px 4px; background: var(--outline-var); }
+  /* The table takes what is left of the screen and scrolls inside, so the page itself does not move. */
+  @media (min-width: 841px) and (min-height: 620px) {
+    .page.table { height: calc(100dvh - var(--top-h) - var(--player-h, 0px)); padding-bottom: 16px; gap: 12px; }
+    .page.table > :global(.tt) { flex: 1 1 0; height: auto; min-height: 200px; }
+    .page.table > :global(:not(.tt)) { flex: none; }
+  }
   .views { display: flex; gap: 2px; background: var(--s-low); border-radius: var(--r-full); padding: 4px; }
   .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: -8px; }
   .chips::-webkit-scrollbar { display: none; }

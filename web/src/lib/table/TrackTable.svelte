@@ -266,7 +266,7 @@
 
 <style>
   .tbar { display: flex; align-items: center; gap: 12px; margin-bottom: -8px; }
-  .tt { overflow: auto; height: calc(100vh - var(--top-h) - var(--table-above, 280px) - var(--player-h, 0px)); min-height: 320px; background: var(--s-low); border-radius: var(--r-l);
+  .tt { overflow: auto; height: 60vh; min-height: 320px; background: var(--s-low); border-radius: var(--r-l);
     font-size: 14px; overscroll-behavior: contain; }
   .tt:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .tt.compact { font-size: 13px; }
