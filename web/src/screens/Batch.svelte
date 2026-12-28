@@ -25,7 +25,10 @@
   let unify = $state(!!route.params.fix);
   let number = $state(!!route.params.fix);
   let sets = $state([]); // [{ field, value }]
-  let reps = $state([]); // [{ field, find, to, whole }]
+  let reps = $state([]); // [{ field, find, to, whole, regex }]
+  let copies = $state([]); // [{ source, target, only_empty }]
+  let cases = $state([]); // [{ field, mode }]
+  let feat = $state('');
   let plans = $state(null);
   let busy = $state('');
   let open = $state(new Set());
@@ -36,9 +39,14 @@
   const ops = $derived({
     unify, number,
     set: Object.fromEntries(sets.filter((s) => s.field).map((s) => [s.field, s.value])),
-    replace: reps.filter((r) => r.field && r.find).map((r) => ({ field: r.field, find: r.find, to: r.to, whole: r.whole })),
+    replace: reps.filter((r) => r.field && r.find).map((r) => ({ field: r.field, find: r.find, to: r.to, whole: r.whole, regex: r.regex })),
+    copy: copies.filter((c) => c.source !== c.target).map((c) => ({ source: c.source, target: c.target, only_empty: c.only_empty })),
+    case: cases.map((c) => ({ field: c.field, mode: c.mode })),
+    feat,
   });
-  const anyOp = $derived(unify || number || Object.keys(ops.set).length > 0 || ops.replace.length > 0);
+  const anyOp = $derived(unify || number || !!feat || Object.keys(ops.set).length > 0 || ops.replace.length + ops.copy.length + ops.case.length > 0);
+  // albums with something to say: left out, or changed only in part
+  const notes = $derived((plans || []).filter((p) => p.warning || p.error));
   const changing = $derived((plans || []).filter((p) => p.files.length));
   const nFiles = $derived(changing.reduce((s, p) => s + p.files.length, 0));
   const byPath = $derived(new Map(app.albums.map((a) => [a.path, a])));
@@ -140,10 +148,47 @@
             <Icon name="arrow_forward" size={18} />
             <input class="input grow" bind:value={r.to} placeholder={t('Replace with')} aria-label={t('Replace with')} />
             <label class="check small"><input type="checkbox" bind:checked={r.whole} />{t('Whole value')}</label>
+            <label class="check small"><input type="checkbox" bind:checked={r.regex} />{t('Regular expression')}</label>
             <IconButton icon="close" label={t('Remove')} onclick={() => reps.splice(i, 1)} />
           </div>
         {/each}
-        <Button variant="text" size="s" icon="add" onclick={() => reps.push({ field: 'genre', find: '', to: '', whole: true })}>{t('Add a replacement')}</Button>
+        <Button variant="text" size="s" icon="add" onclick={() => reps.push({ field: 'genre', find: '', to: '', whole: true, regex: false })}>{t('Add a replacement')}</Button>
+      </div>
+
+      <div class="setting col">
+        <div class="d"><b>{t('Copy a field')}</b><span class="small muted">{t('Into another field, on every track. An empty one erases nothing.')}</span></div>
+        {#each copies as c, i (i)}
+          <div class="op wrap">
+            <select class="input" bind:value={c.source} aria-label={t('From')}>{#each SETTABLE as f (f)}<option value={f}>{L[f]}</option>{/each}</select>
+            <Icon name="arrow_forward" size={18} />
+            <select class="input" bind:value={c.target} aria-label={t('To')}>{#each SETTABLE as f (f)}<option value={f}>{L[f]}</option>{/each}</select>
+            <label class="check small grow"><input type="checkbox" bind:checked={c.only_empty} />{t('Only where it is empty')}</label>
+            <IconButton icon="close" label={t('Remove')} onclick={() => copies.splice(i, 1)} />
+          </div>
+        {/each}
+        <Button variant="text" size="s" icon="add" onclick={() => copies.push({ source: 'artist', target: 'composer', only_empty: true })}>{t('Add a copy')}</Button>
+      </div>
+
+      <div class="setting col">
+        <div class="d"><b>{t('Letter case')}</b><span class="small muted">{t('Words like USA or McCartney keep their capitals, unless the whole value is in capitals.')}</span></div>
+        {#each cases as c, i (i)}
+          <div class="op">
+            <select class="input" bind:value={c.field} aria-label={t('Field')}>{#each SETTABLE as f (f)}<option value={f}>{L[f]}</option>{/each}</select>
+            <select class="input grow" bind:value={c.mode} aria-label={t('Letter case')}>
+              <option value="title">{t('Title Case')}</option><option value="sentence">{t('Sentence case')}</option>
+              <option value="upper">{t('UPPER CASE')}</option><option value="lower">{t('lower case')}</option>
+            </select>
+            <IconButton icon="close" label={t('Remove')} onclick={() => cases.splice(i, 1)} />
+          </div>
+        {/each}
+        <Button variant="text" size="s" icon="add" onclick={() => cases.push({ field: 'title', mode: 'title' })}>{t('Change letter case')}</Button>
+      </div>
+
+      <div class="setting">
+        <div class="d"><b>{t('Write “feat.” one way')}</b><span class="small muted">{t('Only track artists and titles. Albums without one album artist on every track are left alone.')}</span></div>
+        <select class="input" bind:value={feat} aria-label={t('Write “feat.” one way')}>
+          <option value="">{t('Leave as is')}</option><option value="artist">{t('In the artist')}</option><option value="title">{t('In the title')}</option>
+        </select>
       </div>
     </section>
   </div>
@@ -158,6 +203,14 @@
     <Button variant={plans ? 'neutral' : 'filled'} icon="difference" busy={busy === 'preview'} disabled={!picked.size || !anyOp || !!busy} onclick={() => run('preview')}>{t('Preview')}</Button>
     {#if plans}<Button icon="save" busy={busy === 'apply'} disabled={!changing.length || app.cfg.readOnly || !!busy} onclick={() => run('apply')}>{tn(changing.length, 'Apply to {n} album', 'Apply to {n} albums')}</Button>{/if}
   </div>
+
+  {#if notes.length}
+    <section class="card tight notes">
+      {#each notes as p (p.album)}
+        <p class="small"><b>{byPath.get(p.album)?.album || p.album}</b> <span class="muted">{(p.error || p.warning).split(' · ').map(tServer).join(' · ')}</span></p>
+      {/each}
+    </section>
+  {/if}
 
   {#if plans}
     {#if !changing.length}
@@ -213,6 +266,7 @@
   .op .grow { flex: 1 1 140px; }
   .bar-row { position: sticky; bottom: 0; padding: 12px 0; background: var(--bg); z-index: 2; }
   .pl .li { cursor: pointer; }
+  .notes p { margin: 0; padding: 6px 12px; }
   .diff { max-width: 980px; padding: 0 12px 12px 66px; display: flex; flex-direction: column; gap: 4px; }
   .fname { margin-top: 8px; color: var(--on); font-weight: 550; }
   .dl { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }

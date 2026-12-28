@@ -3,6 +3,25 @@
   "Support Edda": "Apoya a Edda",
   "Edda is free. If it helps you, you can invite its developer to a coffee.": "Edda es gratis. Si te sirve, puedes invitar a un café a quien la desarrolla.",
   "Support on Ko-fi": "Apoyar en Ko-fi",
+  "Regular expression": "Expresión regular",
+  "Copy a field": "Copiar un campo",
+  "Into another field, on every track. An empty one erases nothing.": "A otro campo, en todas las pistas. Uno vacío no borra nada.",
+  "From": "Desde",
+  "To": "A",
+  "Only where it is empty": "Solo donde esté vacío",
+  "Add a copy": "Añadir una copia",
+  "Letter case": "Mayúsculas y minúsculas",
+  "Words like USA or McCartney keep their capitals, unless the whole value is in capitals.": "Palabras como USA o McCartney conservan sus mayúsculas, salvo que todo el valor esté en mayúsculas.",
+  "Title Case": "Tipo Título",
+  "Sentence case": "Tipo oración",
+  "UPPER CASE": "MAYÚSCULAS",
+  "lower case": "minúsculas",
+  "Change letter case": "Cambiar mayúsculas",
+  "Write “feat.” one way": "Escribir «feat.» de una sola forma",
+  "Only track artists and titles. Albums without one album artist on every track are left alone.": "Solo artistas y títulos de pista. Los álbumes sin un mismo artista del álbum en todas las pistas no se tocan.",
+  "Leave as is": "Dejar como está",
+  "In the artist": "En el artista",
+  "In the title": "En el título",
   "Composer": "Compositor",
   "Conductor": "Director",
   "Performer (instrument)": "Intérprete (instrumento)",
@@ -569,6 +588,22 @@
     [
       "^(.*) exists again, so the album cannot go back there$",
       "$1 existe otra vez, así que el álbum no puede volver ahí"
+    ],
+    [
+      "^\"feat\\.\" not changed: give every track the same album artist first$",
+      "«feat.» sin cambios: primero pon el mismo artista del álbum en todas las pistas"
+    ],
+    [
+      "^invalid regular expression: (.*)$",
+      "expresión regular no válida: $1"
+    ],
+    [
+      "^invalid replacement: (.*)$",
+      "reemplazo no válido: $1"
+    ],
+    [
+      "^the regular expression takes too long: write it more simply$",
+      "la expresión regular tarda demasiado: escríbela más sencilla"
     ],
     [
       "^(\\d+) file\\(s\\) look read-only$",
