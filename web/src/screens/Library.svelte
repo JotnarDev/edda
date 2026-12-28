@@ -185,6 +185,7 @@
   .more { text-align: center; padding: 24px; }
   @media (max-width: 840px) {
     .filter { flex: 1 1 100%; order: 3; }
+    .sort { flex: 1 1 0; min-width: 0; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px; }
     .probs { display: none; }
   }
