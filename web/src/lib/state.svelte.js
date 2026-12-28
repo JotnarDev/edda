@@ -1,6 +1,6 @@
 // What every screen shares: server config, the album index, the dashboard data and the toasts.
 import { api, post } from './api.js';
-import { t, tn } from './i18n.js';
+import { t, tn, tServer } from './i18n.js';
 
 export const app = $state({
   cfg: { ai: false, skald: false, translateTo: '', translateFile: '', navidrome: false, readOnly: false, fanart: false, version: '', build: '', replaygain: false, acoustid: false, lidarr: false },
@@ -46,7 +46,7 @@ export async function refresh() {
 /** Undo one history entry, with a toast; refreshes the shared data. */
 export async function undo(id) {
   const r = await post('/api/undo/' + id);
-  toast(tn(r.restored, 'Restored {n} file.', 'Restored {n} files.'));
+  toast([tn(r.restored, 'Restored {n} file.', 'Restored {n} files.'), ...(r.warnings || []).map(tServer)].join(' '));
   app.stamp = Date.now();
   app.undone++;
   await refresh();

@@ -224,8 +224,9 @@ def process_album(path: str, organize: bool) -> list[str]:
             if op["conflict"]:
                 did.append(f"not moved ({op['conflict']})")
             elif op["changed"]:
-                apply_plan(op)  # keeps the arrival date under the new path
-                did.append(f"moved to {op['to']}")
+                failed = []
+                apply_plan(op, failed)  # keeps the arrival date under the new path
+                did += [f"moved to {op['to']}", *failed]
                 path = op["to"]
     _reindex(path, path)  # lyrics and covers changed too: the whole entry, not only the tags
     return did

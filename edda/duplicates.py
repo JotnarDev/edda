@@ -10,6 +10,7 @@ from itertools import combinations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from . import m3u
 from .config import AUDIO, MUSIC, TRASH
 from .formats import is_lossless, open_file
 from .library import _index
@@ -127,10 +128,11 @@ def remove(req: RemoveRequest):
             if folder == MUSIC or any(f.suffix.lower() in AUDIO for d in folder.iterdir() if d.is_dir() and d not in own
                                       for f in d.rglob("*")):
                 raise HTTPException(409, f"{path!r} has other albums inside: move it by hand")
-        done = []
+        done, errors = [], []
         for path in req.remove:
             hid = uuid.uuid4().hex[:12]
             dest = TRASH / hid / path
+            lists = m3u.playlists()
             try:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 (TRASH / ".ndignore").touch()  # Navidrome skips hidden folders, and this file makes sure
@@ -138,15 +140,15 @@ def remove(req: RemoveRequest):
             except OSError as e:
                 raise HTTPException(500, f"could not move {path!r}: {e.strerror or e}") from e
             log_entry({"id": hid, "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "album": path, "kind": "duplicate",
-                       "files": [], "trash": rel(dest)})
+                       "files": [], "trash": rel(dest), "playlists": m3u.follow(lists, {path: rel(dest)}, hid, errors)})
             _rewrite_history({path: rel(dest)}, hid)  # older entries of this copy follow its files
             _reindex(path, None)
             done.append(path)
     rescan_after_save()
-    return {"removed": done}
+    return {"removed": done, **({"errors": errors} if errors else {})}
 
 
-def restore(e: dict) -> int:
+def restore(e: dict, failed: list[str]) -> int:
     """Put a set-aside copy back (called by /api/undo with the write lock held)."""
     source, back = safe(e["trash"]), safe(e["album"])
     if not source.is_dir():
@@ -154,7 +156,9 @@ def restore(e: dict) -> int:
     if back.exists():
         raise HTTPException(409, f"{e['album']!r} exists again, so the album cannot go back there")
     back.parent.mkdir(parents=True, exist_ok=True)
+    lists = m3u.playlists()
     os.rename(source, back)
+    m3u.restore(lists, e.get("playlists", []), {e["trash"]: e["album"]}, e["id"], failed)
     _rewrite_history({e["trash"]: e["album"]}, e["id"])
     _reindex(e["trash"], e["album"])
     return len(audio_files(back))

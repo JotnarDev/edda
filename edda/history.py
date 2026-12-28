@@ -55,9 +55,10 @@ def undo(hid: str):
         if e.get("undone"):
             return {"restored": 0}
         check_undo(e, entries)
+        warnings = []
         moved = bool(e.get("rename") or e.get("trash"))  # the paths of the other entries change with it
         if moved:
-            restored = undo_rename(e) if e.get("rename") else restore(e)
+            restored = undo_rename(e, warnings) if e.get("rename") else restore(e, warnings)
             entries = history_entries()  # re-read: the move rewrote them
             next(x for x in entries if x["id"] == hid)["undone"] = True
             rewrite_history(entries)
@@ -69,7 +70,7 @@ def undo(hid: str):
         rescan_after_save()
     elif not (e.get("artist") or e.get("logo") or e.get("info") is not None or e.get("lyrics") or e.get("nfo")):
         refresh_album_in_index(e["album"])
-    return {"restored": restored}
+    return {"restored": restored, **({"warnings": warnings} if warnings else {})}
 
 
 def _restore(e: dict, hid: str) -> int:

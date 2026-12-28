@@ -624,6 +624,10 @@
       "la plantilla tarda demasiado: escríbela más sencilla"
     ],
     [
+      "^(.*): playlist not updated \\((.*)\\)$",
+      "$1: lista no actualizada ($2)"
+    ],
+    [
       "^(\\d+) file\\(s\\) look read-only$",
       "$1 archivo(s) parecen de solo lectura"
     ],

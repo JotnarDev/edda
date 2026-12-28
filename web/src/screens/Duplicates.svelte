@@ -1,6 +1,6 @@
 <script>
   import { api, post } from '../lib/api.js';
-  import { fmtNum, t, tn } from '../lib/i18n.js';
+  import { fmtNum, t, tn, tServer } from '../lib/i18n.js';
   import { href } from '../lib/router.svelte.js';
   import { app, fail, refresh, toast } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
@@ -26,8 +26,8 @@
     if (!window.confirm(ask)) return;
     busy = g.best;
     try {
-      await post('/api/duplicates/remove', { keep: stays, remove: others });
-      toast(tn(others.length, '{n} copy set aside.', '{n} copies set aside.'));
+      const r = await post('/api/duplicates/remove', { keep: stays, remove: others });
+      toast([tn(others.length, '{n} copy set aside.', '{n} copies set aside.'), ...(r.errors || []).map(tServer)].join(' '));
       await Promise.all([load(), refresh()]);
     } catch (e) { fail(e); load(); } finally { busy = ''; }
   }

@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from . import arrivals, settings
+from . import arrivals, m3u, settings
 from .config import AUDIO, MUSIC
 from .formats import is_lossless, open_file
 from .library import _index, _index_lock, album_entry, track_order
@@ -394,12 +394,13 @@ def _file_map(old: str, new: str, files: list[dict]) -> dict[str, str]:
     return mp
 
 
-def apply_plan(p: dict) -> dict:
-    """Do one album's plan (already checked). Returns the history entry."""
+def apply_plan(p: dict, failed: list[str]) -> dict:
+    """Do one album's plan (already checked). Returns the history entry; playlists not updated go to `failed`."""
     old, new = p["album"], p["to"]
     folder = safe(old)
     pairs = [(r["from"], r["to"]) for r in p["files"]] + [(a, b) for r in p["files"] for a, b in r["sidecars"]]
     pairs += [(a, b) for a, b in p["extras"]]
+    lists = m3u.playlists()  # where they are before anything moves
     _rename_all(folder, pairs)
     carried = []
     if new != old:
@@ -413,9 +414,10 @@ def apply_plan(p: dict) -> dict:
     entry = {"id": uuid.uuid4().hex[:12], "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "album": new, "kind": "rename",
              "what": old if old != new else "", "files": [],
              "rename": {"from": old, "to": new, "pairs": pairs, "carried": carried}}
-    log_entry(entry)
     mapping = _file_map(old, new, p["files"])
     mapping.update({f"{old}/{a}": f"{new}/{b}" for a, b in p["extras"]})
+    entry["playlists"] = m3u.follow(lists, mapping, entry["id"], failed)
+    log_entry(entry)
     _rewrite_history(mapping, entry["id"])
     if new != old:
         _rewrite_genres(old, new)
@@ -424,7 +426,7 @@ def apply_plan(p: dict) -> dict:
     return entry
 
 
-def undo_rename(e: dict) -> int:
+def undo_rename(e: dict, failed: list[str]) -> int:
     """Put an album back where it was (called by /api/undo with the write lock held)."""
     r = e["rename"]
     old, new = r["from"], r["to"]
@@ -447,6 +449,7 @@ def undo_rename(e: dict) -> int:
                         raise HTTPException(409, f"Not undone: {target!r} exists again, and it would be overwritten")
                     added.append((target, s))
     pairs = [*r["pairs"], *added]
+    lists = m3u.playlists()
     if new != old:
         back = safe(old)
         if back.exists() and not os.path.samefile(back, folder):
@@ -463,6 +466,7 @@ def undo_rename(e: dict) -> int:
     mapping = {new: old} if new != old else {}
     for a, b in pairs:
         mapping[f"{new}/{b}"] = f"{old}/{a}"
+    m3u.restore(lists, e.get("playlists", []), mapping, e["id"], failed)
     _rewrite_history(mapping, e["id"])
     if new != old:
         _rewrite_genres(new, old)
@@ -514,7 +518,7 @@ def organize_apply(req: PreviewRequest):
             if not p["changed"]:
                 continue
             try:
-                e = apply_plan(p)
+                e = apply_plan(p, errors)
                 done.append({"from": a, "to": p["to"], "history_id": e["id"]})
             except OSError as ex:
                 errors.append(f"{a}: {ex.strerror or ex}")
