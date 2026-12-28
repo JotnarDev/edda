@@ -1,7 +1,7 @@
 <script>
   import { gainJob, replayGain, writeNfo } from '../lib/jobs.svelte.js';
   import { post } from '../lib/api.js';
-  import { t, tn, tServer } from '../lib/i18n.js';
+  import { fmtNum, t, tn, tServer } from '../lib/i18n.js';
   import { href, route } from '../lib/router.svelte.js';
   import { app, fail, refresh, toast } from '../lib/state.svelte.js';
   import Button from '../lib/ui/Button.svelte';
@@ -38,6 +38,7 @@
 
   const pool = $derived(app.albums.filter((a) => filter === 'all' || (filter === 'problems' ? a.problems.some((p) => p !== 'no cover') : !a.genre)));
   const shown = $derived(q ? pool.filter((a) => `${a.album} ${a.albumartist} ${a.path} ${a.genre}`.toLowerCase().includes(q.toLowerCase())) : pool);
+  let limit = $state(400); // rows drawn: the rest are one click away, and "All" picks them too
   const chosen = $derived(app.albums.filter((a) => picked.has(a.path)));
   const ops = $derived({
     from_name: naming && template.trim() ? { template, only_empty: onlyEmpty } : null,
@@ -113,7 +114,7 @@
         <label class="check small"><input type="checkbox" checked={allShown} onchange={pickShown} disabled={!shown.length} />{t('All')} ({shown.length})</label>
       </div>
       <div class="albums">
-        {#each shown.slice(0, 400) as a (a.path)}
+        {#each shown.slice(0, limit) as a (a.path)}
           <label class="li al">
             <input class="pick" type="checkbox" checked={picked.has(a.path)} onchange={() => (picked = toggle(picked, a.path))} />
             <Cover src={coverUrl(a.first, 96, a.cv)} name={a.album} size={40} radius="10px" />
@@ -123,6 +124,12 @@
         {:else}
           <p class="small muted empty">{t('No albums here.')}</p>
         {/each}
+        {#if shown.length > limit}
+          <div class="row rest">
+            <span class="small muted grow">{t('Showing {a} of {b} albums', { a: fmtNum(limit), b: fmtNum(shown.length) })}</span>
+            <Button variant="text" size="s" onclick={() => (limit = Infinity)}>{t('Show all')}</Button>
+          </div>
+        {/if}
       </div>
     </section>
 
@@ -264,6 +271,8 @@
   .search { margin-top: 12px; }
   .filter { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: var(--r-full); background: var(--s-high); color: var(--on-var); min-width: 0; }
   .filter input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--on); }
+  .albums > :global(label) { content-visibility: auto; contain-intrinsic-size: auto 52px; flex: none; }
+  .rest { padding: 8px; flex: none; }
   .albums { margin-top: 8px; max-height: 520px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
   .al { cursor: pointer; padding: 8px; }
   .al:hover { background: color-mix(in srgb, var(--on) 5%, transparent); }
